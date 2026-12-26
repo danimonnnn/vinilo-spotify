@@ -3,26 +3,31 @@
 <head>
 <meta charset="utf-8">
 <title>Tocadiscos para Spotify</title>
-<meta name="claude:search" content="Un tocadiscos a pantalla completa para Spotify: la canción que suena aparece como un vinilo que gira, con su funda y un brazo que avanza con la canción. Se controla la reproducción, se elige el acabado del disco y se saca de la funda. Reproductor de vinilos, now playing, pantalla de ambiente.">
+<meta name="claude:search" content="Un tocadiscos a pantalla completa para Spotify: la canción que suena aparece como un vinilo que gira, con su funda y un brazo que avanza con la canción. Se desliza el disco para cambiar de canción, se arrastra la aguja para adelantar o retroceder, se elige el acabado y se comparte con amigos. Reproductor de vinilos, now playing, pantalla de ambiente.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tocadiscos">
+<meta name="theme-color" id="tc" content="#c9cbcc">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" type="image/png" href="icono.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
 <style>
 @property --c1{syntax:"<color>";inherits:true;initial-value:#c9cbcc}
 @property --c2{syntax:"<color>";inherits:true;initial-value:#9fb0ba}
 @property --c3{syntax:"<color>";inherits:true;initial-value:#b4b7ba}
-:root{--ink:#14181b;--panel:rgb(255 255 255/.34);--line:rgb(0 0 0/.2);--accent:#2c7fb8;color-scheme:light}
-:root.night{--ink:#f6f4f0;--panel:rgb(255 255 255/.13);--line:rgb(255 255 255/.28);color-scheme:dark}
+:root{--ink:#14181b;--lit:.42;--edge:rgb(255 255 255/.5);--panel:rgb(255 255 255/.34);--line:rgb(0 0 0/.2);--accent:#2c7fb8;color-scheme:light}
+:root.night{--lit:.15;--edge:rgb(255 255 255/.2);--ink:#f6f4f0;--panel:rgb(255 255 255/.13);--line:rgb(255 255 255/.28);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{color:var(--ink);font:16px/1.4 "Familjen Grotesk",system-ui,sans-serif;overflow:hidden;background:linear-gradient(100deg,var(--c1) 5%,var(--c3) 48%,var(--c2) 96%);transition:--c1 1.2s,--c2 1.2s,--c3 1.2s,color .6s;-webkit-tap-highlight-color:transparent}
+body{color:var(--ink);font:16px/1.4 "Familjen Grotesk",system-ui,sans-serif;overflow:hidden;background:linear-gradient(105deg,var(--c1) 5%,var(--c3) 48%,var(--c2) 96%);background:radial-gradient(110% 90% at 14% -5%,rgb(255 255 255/var(--lit)),transparent 58%),radial-gradient(95% 110% at 104% 108%,rgb(0 0 0/.26),transparent 62%),linear-gradient(105deg in oklab,var(--c1) 5%,var(--c3) 48%,var(--c2) 96%);transition:--c1 1.2s,--c2 1.2s,--c3 1.2s,color .6s;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button{transition:scale .18s}button:not(#disc,#sleeve):active{scale:.93}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
-#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.04;pointer-events:none}
+#app{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -32,41 +37,50 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <style>
 #bar{position:relative;z-index:5;display:flex;gap:8px;align-items:center;justify-content:flex-end;min-height:44px}
 #note{margin:0 auto 0 0;font-size:14px;line-height:1.25}
+.pill,#bar .ico{box-shadow:inset 0 0 0 1px var(--edge),0 4px 14px rgb(0 0 0/.12)}
 .pill{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--panel);font-weight:500;white-space:nowrap}
 .ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
 .ico svg{width:22px;height:22px;fill:currentColor}
 #bar .ico{background:var(--panel)}
 </style>
 <header id="bar">
-  <p id="note" role="status">Muestra con discos inventados, sin sonido</p>
+  <p id="note" role="status">Muestra inventada, sin sonido</p>
   <button class="pill" id="connect">Conectar Spotify</button>
+  <button class="ico" id="share" aria-label="Compartir con amigos"><svg viewBox="0 0 24 24"><path d="M12 2l5 5-1.5 1.5L13 6v9h-2V6L8.500 8.500 7 7zM5 10h4v2H7v8h10v-8h-2v-2h4v12H5z"/></svg></button>
   <button class="ico" id="solo" aria-label="Ver solo el vinilo"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 0h2v5h-5v-2h3z"/></svg></button>
 </header>
 
 <style>
-#room{container-type:size;display:grid;place-items:center}
+#room{position:relative;container-type:size;display:grid;place-items:center}
 #stage{position:relative;container-type:size;width:min(100cqw,144cqh);aspect-ratio:1.44}
-#deck{--k:1cqw;position:absolute;left:60cqw;top:34.7cqw;z-index:2;transition:left .7s cubic-bezier(.3,.8,.3,1)}
+#deck{--k:1cqw;position:absolute;left:60cqw;top:34.7cqw;z-index:2}
 #armz{--k:1cqw;position:absolute;left:60cqw;top:34.7cqw;z-index:4;pointer-events:none;transition:left .7s cubic-bezier(.3,.8,.3,1)}
-#sleeve{position:absolute;z-index:3;left:5cqw;top:8.7cqw;width:52cqw;aspect-ratio:1;border-radius:1cqw;overflow:hidden;box-shadow:0 1.2cqw 2.8cqw rgb(0 0 0/.42),0 .2cqw .5cqw rgb(0 0 0/.3);transition:transform .7s cubic-bezier(.3,.8,.3,1);background:#8a8f93}
+#sleeve{position:absolute;z-index:3;left:5cqw;top:8.7cqw;width:52cqw;aspect-ratio:1;border-radius:1cqw;overflow:hidden;box-shadow:0 2.4cqw 4.6cqw -1cqw rgb(0 0 0/.5),0 .8cqw 1.6cqw rgb(0 0 0/.24),0 .15cqw .4cqw rgb(0 0 0/.35);transition:transform .7s cubic-bezier(.3,.8,.3,1);background:#8a8f93}
 #sleeve img{display:block;width:100%;height:100%;object-fit:cover}
-#sleeve::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgb(0 0 0/.16),rgb(255 255 255/.14) 1.2%,transparent 3%,transparent 97.5%,rgb(0 0 0/.16));box-shadow:inset 0 0 0 1px rgb(255 255 255/.14)}
-#disc{position:absolute;left:calc(-25*var(--k));top:calc(-25*var(--k));width:calc(50*var(--k));height:calc(50*var(--k));border-radius:50%;box-shadow:0 calc(1*var(--k)) calc(2.6*var(--k)) rgb(0 0 0/.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#sleeve::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(118deg,rgb(255 255 255/.2),transparent 30% 62%,rgb(255 255 255/.09) 74%,transparent 84%),linear-gradient(90deg,rgb(0 0 0/.2),rgb(255 255 255/.2) 1.1%,transparent 3%,transparent 97%,rgb(0 0 0/.2));box-shadow:inset 0 0 0 1px rgb(255 255 255/.14)}
+#disc{position:absolute;left:calc(-25*var(--k));top:calc(-25*var(--k));width:calc(50*var(--k));height:calc(50*var(--k));border-radius:50%;box-shadow:0 calc(2*var(--k)) calc(4.4*var(--k)) calc(-.6*var(--k)) rgb(0 0 0/.5),0 calc(1.6*var(--k)) calc(7*var(--k)) var(--glow,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #spin{position:absolute;inset:0;border-radius:50%;animation:spin var(--turn,6s) linear infinite paused}
 .playing #spin{animation-play-state:running}
 @keyframes spin{to{transform:rotate(1turn)}}
 #spin canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
-#shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 6%,rgb(255 255 255/.3) 11%,transparent 17% 53%,rgb(255 255 255/.22) 60%,transparent 67%);-webkit-mask:radial-gradient(circle,transparent 46%,#000 46.6%);mask:radial-gradient(circle closest-side,transparent 46%,#000 46.6%);box-shadow:inset 0 0 0 1px rgb(255 255 255/.3)}
-#label{position:absolute;inset:27.5%;border-radius:50%;background:#fbfaf7;color:#1b2024;box-shadow:0 0 0 calc(.18*var(--k)) #22282c;overflow:hidden}
+#shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 3%,rgb(255 110 150/.1) 6%,rgb(255 225 140/.16) 8.500%,rgb(255 255 255/.42) 11%,rgb(130 225 255/.17) 13.5%,rgb(150 130 255/.1) 16%,transparent 20% 50%,rgb(255 110 150/.08) 54%,rgb(255 225 140/.12) 57%,rgb(255 255 255/.32) 60%,rgb(130 225 255/.14) 63%,transparent 69%);-webkit-mask:radial-gradient(circle,transparent 46%,#000 46.6%);mask:radial-gradient(circle closest-side,transparent 46%,#000 46.6%);box-shadow:inset 0 0 0 1px rgb(255 255 255/.4),inset 0 calc(.35*var(--k)) calc(.5*var(--k)) rgb(255 255 255/.35),inset 0 calc(-.35*var(--k)) calc(.6*var(--k)) rgb(0 0 0/.28)}
+#label{position:absolute;inset:27.5%;border-radius:50%;background:radial-gradient(circle,transparent 67.6%,rgb(0 0 0/.16) 68% 68.6%,transparent 69%),linear-gradient(var(--lab,#dfe5e8) 0 50%,#fbfaf7 50%);color:#1b2024;box-shadow:0 0 0 calc(.18*var(--k)) #22282c;overflow:hidden}
 #label svg{position:absolute;inset:0;width:100%;height:100%}
 #label p{position:absolute;left:16%;right:16%;margin:0;text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}
 #lart{top:23%;font-size:calc(1.55*var(--k));line-height:1.15;-webkit-line-clamp:1}
 #ltit{top:59%;font-size:calc(2.05*var(--k));line-height:1.05;font-weight:700;-webkit-line-clamp:2}
-#hole{position:absolute;left:50%;top:50%;width:calc(1.1*var(--k));height:calc(1.1*var(--k));margin:calc(-.55*var(--k));border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9dcdd,#5d6467 70%);box-shadow:0 0 0 calc(.12*var(--k)) #22282c,0 0 0 calc(1.4*var(--k)) rgb(0 0 0/.045)}
+#hole{position:absolute;left:50%;top:50%;width:calc(1.1*var(--k));height:calc(1.1*var(--k));margin:calc(-.55*var(--k));border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9dcdd,#5d6467 70%);box-shadow:0 0 0 calc(.12*var(--k)) #22282c,0 0 0 calc(1.3*var(--k)) #fbfaf7,0 0 0 calc(1.42*var(--k)) rgb(0 0 0/.2)}
 #pivot{position:absolute;left:calc(28*var(--k));top:calc(-20.7*var(--k))}
-#pivot::before{content:"";position:absolute;width:calc(11*var(--k));height:calc(11*var(--k));left:calc(-5.5*var(--k));top:calc(-5.5*var(--k));border-radius:50%;background:rgb(120 130 138/.38);box-shadow:inset 0 0 0 1px rgb(255 255 255/.22),0 calc(.3*var(--k)) calc(1*var(--k)) rgb(0 0 0/.22)}
+#pivot::before{content:"";position:absolute;width:calc(11*var(--k));height:calc(11*var(--k));left:calc(-5.5*var(--k));top:calc(-5.5*var(--k));border-radius:50%;background:radial-gradient(circle,#4b5054 0 34%,#c9ced1 35% 37%,transparent 38%),conic-gradient(from 40deg,#8d9498,#e6eaeb 12%,#9aa1a5 26%,#d9dee0 42%,#858c90 58%,#e2e6e8 74%,#8d9498);box-shadow:inset 0 0 0 calc(.18*var(--k)) rgb(255 255 255/.55),inset 0 0 0 calc(.42*var(--k)) rgb(0 0 0/.18),0 calc(.9*var(--k)) calc(2*var(--k)) rgb(0 0 0/.38)}
 #arm{position:absolute;overflow:visible;left:calc(-5*var(--k));top:calc(-8*var(--k));width:calc(10*var(--k));height:calc(46*var(--k));transform-origin:50% calc(8*var(--k));transform:rotate(var(--a,-6deg));transition:transform .9s cubic-bezier(.4,.1,.3,1)}
-.out #sleeve{z-index:1;transform:translateX(-14cqw) rotate(-4deg)}
+#disc{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+#arm{will-change:transform;transition:transform .9s cubic-bezier(.4,.1,.3,1),scale .25s}
+.lift #arm{transition:scale .25s;scale:1.045}
+#grip{position:absolute;pointer-events:auto;touch-action:none;cursor:grab;width:max(10*var(--k),56px);height:calc(20*var(--k));left:calc(max(10*var(--k),56px)/-2);top:calc(20*var(--k));transform-origin:50% calc(-20*var(--k));transform:rotate(var(--a,-6deg))}
+#peek{position:absolute;left:calc(var(--x,0)*var(--k));top:calc(var(--y,0)*var(--k));transform:translate(-50%,-92px);padding:6px 14px;border-radius:18px;background:var(--ink);color:var(--c1);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .15s}
+.lift #peek{opacity:1}
+#hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:max-content;max-width:100%;margin:0;padding:8px 16px;border-radius:20px;background:var(--panel);font-size:14px;line-height:1.3;text-align:center;pointer-events:none;z-index:5}
+.out #sleeve{z-index:1;transform:translateX(-12cqw) rotate(-4deg)}
 .pass #sleeve{transform:translateX(-25cqw) rotate(-3deg)}
 @container (max-aspect-ratio:1/1){
   #stage{width:min(100cqw,80cqh);aspect-ratio:.8}
@@ -78,7 +92,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 </style>
 <main id="room"><div id="stage">
   <button id="sleeve" aria-label="Sacar el disco de la funda"><img id="cover" alt=""></button>
-  <div id="deck"><button id="disc" aria-label="Reproducir o pausar">
+  <div id="deck"><button id="disc" aria-label="Reproducir o pausar. Desliza para cambiar de canción">
     <div id="spin"><canvas id="wax" width="1000" height="1000"></canvas>
       <div id="label"><svg viewBox="0 0 200 200" aria-hidden="true"><path id="ring" fill="none" d="M100 187A87 87 0 1 1 100.1 187"/><text font-size="7.6" fill="#1b2024"><textPath href="#ring" id="lring"></textPath></text></svg><p id="lart"></p><p id="ltit"></p></div>
       <div id="hole"></div></div>
@@ -86,21 +100,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div id="armz"><div id="pivot"><svg id="arm" viewBox="0 0 100 460" aria-hidden="true">
     <defs><linearGradient id="tube"><stop offset="0" stop-color="#767b7e"/><stop offset=".35" stop-color="#f1f3f3"/><stop offset="1" stop-color="#74797c"/></linearGradient><linearGradient id="blk"><stop offset="0" stop-color="#3a3e41"/><stop offset=".3" stop-color="#25282a"/><stop offset="1" stop-color="#151718"/></linearGradient></defs>
     <g style="filter:drop-shadow(-4px 7px 5px rgb(0 0 0/.35))">
-      <rect x="36" y="14" width="28" height="30" rx="4" fill="url(#blk)"/><rect x="30" y="34" width="40" height="16" rx="3" fill="#2f3336"/>
-      <rect x="28" y="56" width="44" height="46" rx="6" fill="url(#blk)"/><circle cx="50" cy="80" r="11" fill="#3d4245"/><circle cx="50" cy="80" r="4" fill="#8d9396"/>
-      <rect x="45" y="100" width="10" height="270" fill="url(#tube)"/><rect x="42" y="98" width="16" height="26" rx="2" fill="#1b1d1e"/><rect x="42" y="356" width="16" height="22" rx="2" fill="#1b1d1e"/>
-      <g transform="rotate(22 50 376)"><rect x="37" y="374" width="26" height="50" rx="5" fill="url(#blk)"/><rect x="42" y="414" width="16" height="5" fill="#d6483b"/><path d="M63 392h13" stroke="#25282a" stroke-width="5" stroke-linecap="round"/></g>
-    </g></svg></div></div>
-</div></main>
+      <rect x="46" y="8" width="8" height="60" fill="url(#tube)"/>
+      <rect x="29" y="4" width="42" height="36" rx="5" fill="url(#blk)"/><path d="M34 6v32M39 6v32M44 6v32M49 6v32M54 6v32M59 6v32M64 6v32" stroke="#fff" stroke-opacity=".13" stroke-width="1.600"/><rect x="29" y="33" width="42" height="4" fill="url(#tube)"/>
+      <rect x="29" y="58" width="42" height="44" rx="10" fill="url(#blk)"/><rect x="29.700" y="58.700" width="40.600" height="42.600" rx="9.500" fill="none" stroke="#fff" stroke-opacity=".16"/>
+      <circle cx="50" cy="80" r="13" fill="url(#tube)"/><circle cx="50" cy="80" r="9.500" fill="#2b2f32"/><path d="M43.500 80h13" stroke="#8d9396" stroke-width="2"/>
+      <path d="M45 102h10l-1.300 268h-7.400z" fill="url(#tube)"/><rect x="42.500" y="100" width="15" height="20" rx="3" fill="url(#blk)"/><rect x="43" y="354" width="14" height="24" rx="3" fill="url(#blk)"/><path d="M43 360h14M43 372h14" stroke="#c9ced1" stroke-width="1.500"/>
+      <g transform="rotate(22 50 376)"><path d="M41 374h18l5 10v38q0 5-5 5H41q-5 0-5-5v-38z" fill="url(#blk)"/><circle cx="45" cy="392" r="2" fill="#aab0b3"/><circle cx="55" cy="392" r="2" fill="#aab0b3"/><rect x="41" y="404" width="18" height="17" rx="2" fill="#e2503f"/><path d="M41 409h18" stroke="#fff" stroke-opacity=".5" stroke-width="1.500"/><path d="M63 390q9 0 14 7" stroke="#c9ced1" fill="none" stroke-width="3.500" stroke-linecap="round"/></g>
+    </g></svg><div id="grip"></div></div><span id="peek" aria-hidden="true"></span></div>
+</div><p id="hint" hidden>Desliza el disco para cambiar de canción. Arrastra la aguja para moverte por ella.</p></main>
 
 <style>
 #desk{width:min(100%,1080px);margin-inline:auto;display:grid;gap:10px 28px;grid-template-columns:minmax(0,1fr) auto}
 #desk h1{margin:0;font-size:clamp(22px,3.2vw,34px);line-height:1.1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#desk h1.long{font-size:clamp(17px,2.1vw,24px);line-height:1.15;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 #who{margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #who a{color:inherit}
 #keys{display:flex;align-items:center;gap:6px}
 #keys .ico svg{width:26px;height:26px}
-#play{width:56px;height:56px;background:var(--ink)}
+#play{width:60px;height:60px;background:var(--ink);box-shadow:0 8px 20px rgb(0 0 0/.28)}
 #play svg{fill:var(--c1)}
 #time{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
 #seek{appearance:none;-webkit-appearance:none;width:100%;height:28px;margin:0;background:none;cursor:pointer}
@@ -111,18 +128,27 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #low{grid-column:1/-1;display:flex;gap:16px;align-items:center;justify-content:space-between}
 #crate{display:flex;gap:8px;overflow-x:auto;padding:4px;scrollbar-width:none;flex:1}
 #crate::-webkit-scrollbar{display:none}
-#crate button{flex:none;width:56px;height:56px;border-radius:5px;overflow:hidden;box-shadow:0 2px 6px rgb(0 0 0/.3);background:var(--panel)}
+#crate button{flex:none;width:56px;height:56px;border-radius:5px;overflow:hidden;box-shadow:0 5px 12px rgb(0 0 0/.3);background:var(--panel)}
 #crate button[aria-current=true]{outline:3px solid var(--ink);outline-offset:1px}
 #crate img{display:block;width:100%;height:100%;object-fit:cover}
 #opts{display:flex;gap:6px;flex:none}
 #opts button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
-#opts i{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:radial-gradient(circle,#fbfaf7 0 26%,var(--w) 28%)}
+#opts i{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:conic-gradient(from 20deg,transparent,rgb(255 255 255/.55) 11%,transparent 22% 50%,rgb(255 255 255/.4) 60%,transparent 70%),var(--w);position:relative}
+#opts i::after{content:"";position:absolute;inset:33%;border-radius:50%;background:#fbfaf7}
 #opts [aria-pressed=true]{background:var(--panel);box-shadow:inset 0 0 0 2px var(--ink)}
 #rpm{font-size:14px;font-weight:700}
-@media (max-width:640px){#desk{gap:8px 10px}#keys{gap:0}#low{flex-direction:column;align-items:stretch;gap:6px}#opts{justify-content:center}}
+@media (max-width:640px){#bar{gap:6px}#note{font-size:13px}.pill{padding:0 13px;font-size:15px}#hint{font-size:13px;bottom:4px}#desk{gap:8px 10px}#keys{gap:0}#low{flex-direction:column;align-items:stretch;gap:6px}#opts{justify-content:center}}
 @media (max-height:640px){#low{display:none}}
-.solo #bar,.solo #desk{display:none}
-.solo #app{padding:8px;grid-template-rows:minmax(0,1fr)}
+/* iPad y ordenador: los discos recientes van al lateral y el tocadiscos crece */
+@media (min-width:900px) and (min-aspect-ratio:12/10) and (min-height:560px){
+  #desk{width:min(100%,1240px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);row-gap:6px}
+  #low{display:contents}#opts{grid-area:1/3;justify-self:end;align-self:center}#keys{gap:12px}
+  #crate{position:absolute;right:max(12px,env(safe-area-inset-right));top:76px;bottom:150px;flex-direction:column;justify-content:safe center;overflow:hidden auto;gap:10px;padding:8px;z-index:3}
+  #crate button{width:60px;height:60px}
+  #room{margin-right:76px}
+}
+.solo #hint,.solo #crate,.solo #bar,.solo #desk{display:none}
+.solo #room{margin:0}.solo #app{padding:8px;grid-template-rows:minmax(0,1fr)}
 </style>
 <section id="desk" aria-label="Controles">
   <div><h1 id="title"></h1><p id="who"></p></div>
@@ -165,7 +191,8 @@ dialog button:focus-visible,dialog input:focus-visible{outline-color:#0d5c8c}
     <p>Para usarla con tu música, abre el archivo <b>index.html</b> desde una dirección web tuya, por ejemplo GitHub Pages. Allí este mismo botón te guía para conectar tu cuenta.</p>
   </div>
   <form id="form">
-    <ol>
+    <div id="guest" hidden><p>Esta página ya viene preparada: solo tienes que entrar con tu cuenta de Spotify. Quien te pasó el enlace tiene que haberte añadido antes a su lista de invitados.</p><p><button type="button" id="own">Usar mi propia app de Spotify</button></p></div>
+    <ol id="steps">
       <li>Entra en el <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">panel de desarrolladores de Spotify</a> con tu cuenta Premium y crea una app con «Web API» marcada.</li>
       <li>En «Redirect URI» pega esta dirección, tal cual:<code id="uri"></code><button type="button" id="copy">Copiar dirección</button></li>
       <li><label for="cid">Copia aquí el Client ID de la app. El «Client Secret» no hace falta: no lo pegues.</label><input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="32 letras y números"></li>
@@ -173,6 +200,17 @@ dialog button:focus-visible,dialog input:focus-visible{outline-color:#0d5c8c}
     <p id="bad" role="alert" hidden></p>
   </form>
   <div class="row"><button class="main" id="go" form="form">Conectar</button><button type="button" id="close">Cerrar</button></div>
+</dialog>
+
+<dialog id="inv" aria-labelledby="ih">
+  <h2 id="ih">Compartir con amigos</h2>
+  <p>Cada persona conecta su propia cuenta y ve su propia música.</p>
+  <ol>
+    <li>En el <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">panel de Spotify</a>, abre tu app y entra en «User Management». Añade el nombre y el correo de la cuenta de Spotify de cada amigo. Caben 5, además de ti. Para verlo no necesitan Premium; para pausar, saltar o mover la aguja, sí.</li>
+    <li>Envíales este enlace:<code id="link"></code><span class="row"><button type="button" class="main" id="send">Enviar enlace</button><button type="button" id="copy2">Copiar</button></span></li>
+  </ol>
+  <p id="noid" hidden>Conecta primero tu Spotify para que el enlace lleve tu app incluida. Sin eso, cada amigo tendría que crear la suya.</p>
+  <button type="button" id="close2">Cerrar</button>
 </dialog>
 
 <script>
@@ -200,7 +238,7 @@ const S = { live: false, track: null, playing: false, pos: 0, at: 0, list: demo 
 const pos = () => Math.min(S.track?.dur ?? 0, S.pos + (S.playing ? performance.now() - S.at : 0));
 const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") };
 const say = t => { $("note").textContent = t };
-let fin = mem.get("acabado", "humo"), real = mem.get("rpm", false), accent = [60, 120, 170];
+let fin = mem.get("acabado", "humo"), real = mem.get("rpm", false), accent = [60, 120, 170], second = [150, 170, 180];
 
 /* ---------- Color: sale de la portada y pinta la habitación ---------- */
 const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b };
@@ -226,11 +264,14 @@ function palette(img) {
 function paintRoom(p) {
   // Fondo siempre claro u oscuro de verdad, para que el texto se lea con cualquier portada
   const fit = c => { c = mix(c, [128, 134, 138], .25); for (let i = 0; i < 30 && (p.bright ? lum(c) < .42 : lum(c) > .1); i++) c = mix(c, p.bright ? [255, 255, 255] : [0, 0, 0], .1); return c };
-  let [a, b, c] = p.cols.map(fit);
+  let [a, b, c] = p.cols.map(fit); c = mix(mix(a, b, .5), fit(p.acc), p.bright ? .6 : .4); // sin tonos turbios en el centro
   if (p.bright && lum(a) > .72) a = mix(a, [110, 116, 120], .3);
   root.classList.toggle("night", !p.bright);
   body.style.setProperty("--c1", css(a)); body.style.setProperty("--c2", css(b)); body.style.setProperty("--c3", css(c));
-  accent = p.acc; root.style.setProperty("--accent", css(accent));
+  accent = p.acc; root.style.setProperty("--accent", css(accent)); $("tc").content = css(a);
+  second = p.cols.find(q => Math.hypot(...q.map((v, i) => v - accent[i])) > 90) ?? mix(accent, [255, 255, 255], .5);
+  let l = accent; while (lum(l) < .5) l = mix(l, [255, 255, 255], .12);
+  root.style.setProperty("--lab", css(l));
 }
 
 /* ---------- El vinilo: se dibuja una vez por canción y luego solo gira ---------- */
@@ -241,6 +282,16 @@ function press(seed) {
   g.clearRect(0, 0, 1000, 1000); g.save(); g.translate(R, R); g.beginPath(); g.arc(0, 0, R, 0, T); g.clip();
   const black = fin === "negro", base = fin === "color" ? accent : [205, 208, 209];
   g.fillStyle = black ? "#111314" : `rgb(${base.join(" ")}/${fin === "color" ? .74 : .66})`; g.fillRect(-R, -R, 1000, 1000);
+  $("disc").style.setProperty("--glow", black ? "transparent" : fin === "color" ? `rgb(${accent.join(" ")}/.5)` : "rgb(255 255 255/.16)");
+  if (fin === "color") { // mármol con el segundo color de la portada
+    for (let i = 0; i < 150; i++) {
+      const a = rnd() * T, r = 150 + rnd() * 330, w = .5 + rnd() * 1.4;
+      g.strokeStyle = `rgb(${second.join(" ")}/${.02 + rnd() ** 2 * .13})`; g.lineWidth = 8 + rnd() * 46; g.lineCap = "round";
+      g.beginPath(); for (let k = 0; k <= 24; k++) { const t = k / 24, q = r + Math.sin(t * 5 + i) * 22; g.lineTo(Math.cos(a + t * w) * q, Math.sin(a + t * w) * q) } g.stroke();
+    }
+  }
+  const v = g.createRadialGradient(0, 0, 170, 0, 0, R); v.addColorStop(0, "rgb(0 0 0/.16)"); v.addColorStop(.3, "rgb(0 0 0/0)"); v.addColorStop(.86, "rgb(255 255 255/.07)"); v.addColorStop(1, "rgb(0 0 0/.14)");
+  g.fillStyle = v; g.fillRect(-R, -R, 1000, 1000);
   if (!black) { // vetas de humo
     const dark = fin === "color" ? mix(base, [0, 0, 0], .7) : [34, 38, 41];
     g.lineCap = "round";
@@ -265,21 +316,20 @@ function press(seed) {
 /* ---------- Brazo: la aguja recorre el surco según lo que lleva sonando ----------
    Centro del disco en el origen, eje del brazo en (28, -20.7), brazo de 34.
    El radio de la aguja baja linealmente (paso de surco constante) y el ángulo sale del teorema del coseno. */
+const L = 34, D = Math.hypot(28, 20.7), DIR = Math.atan2(20.7, -28), R0 = 23.6, R1 = 12;
+const theta = f => { const r = R0 - (R0 - R1) * f; return DIR - Math.acos((L * L + D * D - r * r) / (2 * L * D)) };
+const groove = th => Math.min(1, Math.max(0, (R0 - Math.sqrt(L * L + D * D - 2 * L * D * Math.cos(DIR - th))) / (R0 - R1)));
 function aim() {
-  const L = 34, d = Math.hypot(28, 20.7), dir = Math.atan2(20.7, -28);
-  if (!S.track) return $("arm").style.setProperty("--a", "-6deg");
-  const r = 23.6 - (23.6 - 12) * (pos() / S.track.dur || 0);
-  const th = dir - Math.acos((L * L + d * d - r * r) / (2 * L * d));
-  $("arm").style.setProperty("--a", (th * 180 / Math.PI - 90).toFixed(2) + "deg");
+  if (lifted) return;
+  $("armz").style.setProperty("--a", !S.track || swapping ? "-6deg" : (theta(pos() / S.track.dur || 0) * 180 / Math.PI - 90).toFixed(2) + "deg");
 }
 
 /* ---------- Pintar ---------- */
-let shown = null, dragging = false;
+let shown = null, dragging = false, painting = null, swapping = false, lifted = null;
 function load(src, cors) { return new Promise((ok, no) => { const i = new Image(); if (cors) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = no; i.src = src }) }
-async function show(t) {
-  if (!t || shown === t.id) return;
-  shown = t.id;
-  $("title").textContent = t.name; document.title = t.name + " · " + t.artist;
+function show(t) { if (t && shown !== t.id) { shown = t.id; painting = paint(t) } }
+async function paint(t) {
+  $("title").textContent = t.name; $("title").classList.toggle("long", t.name.length > 20); document.title = t.name + " · " + t.artist;
   const w = $("who"); w.textContent = [t.artist, t.album].filter(Boolean).join(" · ");
   if (/^https:\/\/open\.spotify\.com\//.test(t.link ?? "")) { const a = document.createElement("a"); a.href = t.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Abrir en Spotify"; w.append(" · ", a) }
   $("lart").textContent = t.artist; $("ltit").textContent = t.name;
@@ -354,10 +404,11 @@ function track(i) {
   const im = i.album?.images ?? i.images ?? i.show?.images ?? [];
   return { id: i.id ?? i.uri, uri: i.uri, name: i.name ?? "Sin título", artist: i.artists?.map(a => a.name).join(", ") || i.show?.publisher || i.show?.name || "", album: i.album?.name ?? i.show?.name ?? "", dur: i.duration_ms || 1, img: im[0]?.url, small: im.at(-1)?.url, link: i.external_urls?.spotify };
 }
-let timer = 0, lastId = null, busy = false;
+let timer = 0, lastId = null, busy = false, again = false, expect = null;
 const later = ms => { clearTimeout(timer); timer = setTimeout(poll, ms) };
 async function poll() {
-  if (!S.live || busy) return;
+  if (!S.live) return;
+  if (busy) { again = true; return }
   if (document.hidden) return; // al volver a la pestaña se vuelve a preguntar
   if (hush > Date.now()) return later(hush - Date.now());
   busy = true;
@@ -371,8 +422,11 @@ async function poll() {
     draw();
   } catch (e) {
     if (e.gone) return bye("La sesión ha caducado. Conéctate otra vez");
-    say(e.status === 403 ? "Spotify no da permiso a esta cuenta. Revisa que sea Premium" : e.status === 429 ? "Spotify pide una pausa. Vuelvo enseguida" : "Sin conexión con Spotify. Reintentando");
+    say(e.status === 403 ? "Spotify no deja entrar a esta cuenta. Pide que la añadan a la lista de invitados" : e.status === 429 ? "Spotify pide una pausa. Vuelvo enseguida" : "Sin conexión con Spotify. Reintentando");
   } finally { busy = false }
+  // Tras saltar de canción, Spotify tarda un poco en contarlo: se insiste hasta que cambia
+  if (expect && (S.track?.id !== expect.id || performance.now() > expect.until)) expect = null;
+  if (again || expect) { again = false; return later(450) }
   later(S.playing ? Math.min(4000, Math.max(700, S.track.dur - pos() + 500)) : 5000);
 }
 async function recent(empty) {
@@ -391,10 +445,10 @@ function bye(msg) {
   draw(); say(msg);
 }
 async function order(path, method, data) {
-  try { await api(path, method, data); later(450) }
+  try { await api(path, method, data); later(450); return true }
   catch (e) {
     if (e.gone) return bye("La sesión ha caducado. Conéctate otra vez");
-    later(1500); setTimeout(say, 0, e.status === 404 ? "Abre Spotify en un dispositivo y pon algo a sonar" : e.status === 403 ? "Spotify no permite esa acción ahora mismo" : "Spotify no ha respondido. Prueba otra vez");
+    later(1500); setTimeout(say, 0, e.status === 404 ? "Abre Spotify en un dispositivo y pon algo a sonar" : e.status === 403 ? "Spotify no permite esa acción. Para controlar la música hace falta Premium" : "Spotify no ha respondido. Prueba otra vez");
   }
 }
 
@@ -406,16 +460,89 @@ function toggle() {
   if (S.live) order(S.playing ? "/me/player/play" : "/me/player/pause", "PUT");
 }
 function step(n) {
-  if (S.live) return order(n > 0 ? "/me/player/next" : "/me/player/previous", "POST");
+  if (S.live) { expect = { id: S.track?.id, until: performance.now() + 4000 }; return order(n > 0 ? "/me/player/next" : "/me/player/previous", "POST") }
   const i = demo.indexOf(S.track); S.track = demo[(i + n + demo.length) % demo.length]; setPos(0); draw();
 }
 function put(t) {
   S.track = t; S.playing = true; setPos(0); draw();
   if (S.live) { const i = S.list.indexOf(t); order("/me/player/play", "PUT", { uris: S.list.slice(i).map(x => x.uri) }) }
 }
-$("play").onclick = $("disc").onclick = toggle; $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+$("play").onclick = toggle; $("prev").onclick = () => swap(-1); $("next").onclick = () => swap(1);
 $("seek").oninput = e => { dragging = true; const f = e.target.value / 1000; e.target.style.setProperty("--p", f * 100 + "%"); $("t0").textContent = mmss(f * (S.track?.dur ?? 0)) };
 $("seek").onchange = e => { dragging = false; if (!S.track) return; const ms = Math.round(e.target.value / 1000 * S.track.dur); setPos(ms); tick(); if (S.live) order("/me/player/seek?position_ms=" + ms, "PUT") };
+
+/* Cambiar de disco: el que suena se va (a la funda o fuera de la mesa) y entra el nuevo */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function deckTo(x, ms) { const c = $("deck").style; c.transition = ms ? `transform ${ms}ms cubic-bezier(.35,0,.25,1)` : "none"; c.transform = x ? `translateX(${x}px)` : "" }
+async function swap(n) {
+  if (swapping) return step(n);
+  if (!S.track) return;
+  swapping = true; aim();
+  const st = $("stage"), w = st.clientWidth, far = innerWidth, pocket = !st.classList.contains("out") && w > st.clientHeight ? -.29 * w : 0;
+  const was = S.track.id, sent = S.live ? step(n) : null;
+  deckTo(n > 0 ? pocket || -far : far, 280); await wait(290);
+  if (!S.live) step(n);
+  else if (await sent) for (const t = performance.now(); S.track?.id === was && performance.now() - t < 4000;) await wait(80);
+  await Promise.race([painting, wait(1500)]);
+  deckTo(pocket || (n > 0 ? far : -far), 0); $("deck").offsetWidth; deckTo(0, 460); await wait(470);
+  swapping = false; aim();
+}
+const learnt = () => { $("hint").hidden = true; mem.set("gestos", true) };
+
+/* Deslizar el disco: a la izquierda, siguiente; a la derecha, anterior. Un toque pausa o reproduce */
+{
+  const disc = $("disc"); let g = null, slid = false;
+  disc.addEventListener("pointerdown", e => { if (swapping || g || e.button) return; slid = false; g = { id: e.pointerId, x: e.clientX, dx: 0, lx: e.clientX, lt: e.timeStamp, v: 0 }; disc.setPointerCapture(e.pointerId) });
+  disc.addEventListener("pointermove", e => {
+    if (g?.id !== e.pointerId) return;
+    g.dx = e.clientX - g.x; const dt = e.timeStamp - g.lt;
+    if (dt > 0) { g.v = .6 * (e.clientX - g.lx) / dt + .4 * g.v; g.lx = e.clientX; g.lt = e.timeStamp }
+    if (Math.abs(g.dx) > 8) slid = true;
+    if (slid) deckTo(g.dx, 0);
+  });
+  const end = (e, ok) => {
+    if (g?.id !== e.pointerId) return;
+    const { dx, v, lt } = g; g = null; if (!slid) return;
+    setTimeout(() => slid = false, 60);
+    const fast = Math.abs(v) > .5 && v * dx > 0 && Math.abs(dx) > 24 && e.timeStamp - lt < 80;
+    if (ok && (Math.abs(dx) > disc.clientWidth * .28 || fast)) { learnt(); swap(dx < 0 ? 1 : -1) } else deckTo(0, 260);
+  };
+  disc.addEventListener("pointerup", e => end(e, true)); disc.addEventListener("pointercancel", e => end(e, false));
+  disc.onclick = () => { if (!slid) toggle() };
+}
+
+/* Levantar la aguja: se arrastra por el surco y al soltarla la canción sigue desde ahí */
+{
+  const grip = $("grip"), z = $("armz");
+  const angle = e => { const p = $("pivot").getBoundingClientRect(); return Math.atan2(e.clientY - p.top, e.clientX - p.left) };
+  const place = () => {
+    const th = theta(lifted.f);
+    z.style.setProperty("--a", (th * 180 / Math.PI - 90).toFixed(2) + "deg");
+    z.style.setProperty("--x", (28 + L * Math.cos(th)).toFixed(2)); z.style.setProperty("--y", (-20.7 + L * Math.sin(th)).toFixed(2));
+    $("peek").textContent = mmss(lifted.f * S.track.dur);
+  };
+  grip.addEventListener("pointerdown", e => {
+    if (!S.track || swapping || lifted || e.button) return; e.preventDefault(); grip.setPointerCapture(e.pointerId);
+    const f = Math.min(1, pos() / S.track.dur);
+    lifted = { id: e.pointerId, song: S.track.id, f, off: angle(e) - theta(f), moved: false, a: angle(e) };
+    z.classList.add("lift"); place();
+  });
+  grip.addEventListener("pointermove", e => {
+    if (lifted?.id !== e.pointerId) return;
+    const a = angle(e); if (Math.abs(a - lifted.a) > .012) lifted.moved = true;
+    if (lifted.moved) { lifted.f = groove(a - lifted.off); place() }
+  });
+  const drop = (e, ok) => {
+    if (lifted?.id !== e.pointerId) return;
+    const l = lifted; lifted = null; z.classList.remove("lift");
+    if (ok && l.moved && S.track?.id === l.song) { // si la canción cambió mientras tanto, no se toca
+      const ms = Math.min(Math.round(l.f * S.track.dur), S.track.dur - 1000);
+      learnt(); setPos(ms); if (S.live) order("/me/player/seek?position_ms=" + ms, "PUT");
+    }
+    tick();
+  };
+  grip.addEventListener("pointerup", e => drop(e, true)); grip.addEventListener("pointercancel", e => drop(e, false));
+}
 
 let moving = false;
 function sleeve(out, now) {
@@ -440,12 +567,12 @@ function solo(on) {
 }
 $("solo").onclick = e => { e.stopPropagation(); solo(true) };
 // En «solo vinilo», un toque fuera del disco y de la funda devuelve los mandos
-$("app").addEventListener("click", e => { if (body.classList.contains("solo") && !e.target.closest("#sleeve,#disc,#solo")) solo(false) });
+$("app").addEventListener("click", e => { if (body.classList.contains("solo") && !e.target.closest("#sleeve,#disc,#solo,#grip")) solo(false) });
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) body.classList.remove("solo") });
 addEventListener("keydown", e => {
-  if ($("dlg").open || e.target.matches("input") || e.metaKey || e.ctrlKey) return;
+  if ($("dlg").open || $("inv").open || e.target.matches("input") || e.metaKey || e.ctrlKey) return;
   if (e.key === " " && !e.target.closest("button,a")) { e.preventDefault(); toggle() }
-  else if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
+  else if (e.key === "ArrowRight") swap(1); else if (e.key === "ArrowLeft") swap(-1);
   else if (e.key === "f") solo(!body.classList.contains("solo")); else if (e.key === "Escape") solo(false);
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (S.live) poll(); if (body.classList.contains("solo")) awake() } });
@@ -453,35 +580,62 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { if
 /* ---------- Ventana de conexión ---------- */
 let framed = false; try { framed = window.self !== window.top } catch { framed = true }
 const wrong = !framed && (location.protocol !== "https:" && location.hostname !== "127.0.0.1");
+const isId = t => /^[0-9a-f]{32}$/i.test(t ?? "");
+const invite = () => here + (isId(mem.get("cliente", "")) ? "?app=" + mem.get("cliente", "") : "");
+const guest = on => { $("guest").hidden = !on; $("steps").hidden = on };
+const copied = async (btn, text, el) => { try { await navigator.clipboard.writeText(text); btn.textContent = "Copiado" } catch { getSelection().selectAllChildren(el) } };
 const bad = t => { $("bad").textContent = t; $("bad").hidden = !t };
 $("connect").onclick = () => {
   if (S.live) return bye("Desconectado. Esto vuelve a ser la muestra, sin sonido");
   $("framed").hidden = !framed; $("form").hidden = $("go").hidden = framed;
-  $("uri").textContent = here; $("cid").value = mem.get("cliente", "");
+  $("uri").textContent = here; $("cid").value = mem.get("cliente", ""); guest(isId(mem.get("cliente", "")));
   bad(wrong ? "Spotify solo acepta direcciones https o http://127.0.0.1. Abre la página desde una de ellas para conectar." : "");
   $("dlg").showModal();
 };
 $("close").onclick = () => $("dlg").close();
-$("copy").onclick = async () => { try { await navigator.clipboard.writeText(here); $("copy").textContent = "Copiada" } catch { getSelection().selectAllChildren($("uri")) } };
+$("copy").onclick = () => copied($("copy"), here, $("uri"));
+$("own").onclick = () => { guest(false); $("cid").focus() };
+$("share").hidden = framed;
+$("share").onclick = () => { $("link").textContent = invite(); $("noid").hidden = isId(mem.get("cliente", "")); $("copy2").textContent = "Copiar"; $("inv").showModal() };
+$("send").hidden = !navigator.share;
+$("send").onclick = () => navigator.share({ title: "Tocadiscos para Spotify", text: "Mira tu Spotify como un vinilo", url: invite() }).catch(() => {});
+$("copy2").onclick = () => copied($("copy2"), invite(), $("link"));
+$("close2").onclick = () => $("inv").close();
 $("form").onsubmit = e => {
   e.preventDefault(); const id = $("cid").value.trim();
-  if (wrong) return; if (!/^[0-9a-f]{32}$/i.test(id)) return bad("El Client ID son 32 letras y números. Revísalo.");
+  if (wrong) return; if (!isId(id)) return bad("El Client ID son 32 letras y números. Revísalo.");
   login(id).catch(() => bad("El navegador no ha podido iniciar la conexión. Abre la página con https."));
 };
 
 /* ---------- Arranque ---------- */
+{ // grano muy fino, para que los degradados no hagan bandas
+  const c = document.createElement("canvas"), n = 160; c.width = c.height = n;
+  const x = c.getContext("2d"), d = x.createImageData(n, n);
+  for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255 }
+  x.putImageData(d, 0, 0); root.style.setProperty("--grain", `url(${c.toDataURL()}) 0 0/80px`);
+}
+async function enter() { // el disco sale de la funda al abrir
+  const st = $("stage"), w = st.clientWidth;
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches || st.classList.contains("out") || w < st.clientHeight) return;
+  swapping = true; aim(); deckTo(-.27 * w, 0); await wait(350); deckTo(0, 900); await wait(700); swapping = false; aim();
+}
 async function boot(h) {
   look(); sleeve(h?.out ?? mem.get("fuera", false), true);
   crate(demo); Object.assign(S, { track: demo[h?.i ?? 0], playing: h?.playing ?? true, pos: h?.pos ?? 48000, at: performance.now() }); draw();
-  setInterval(() => { tick(); if (!S.live && S.playing && S.track && pos() >= S.track.dur) step(1) }, 500);
+  if (!h) enter();
+  setInterval(() => { tick(); if (!S.live && S.playing && S.track && !swapping && !lifted && pos() >= S.track.dur) swap(1) }, 500);
+  $("hint").hidden = mem.get("gestos", false);
   if (framed) return;
   const q = new URLSearchParams(location.search);
+  if (isId(q.get("app")) && !mem.get("llave", null)) mem.set("cliente", q.get("app"));
+  // La dirección lleva siempre el Client ID (es público), para que no se pierda al añadirla a la pantalla de inicio
+  history.replaceState(null, "", invite());
   if (q.has("code") || q.has("error")) {
-    const s = mem.get("pkce", {}); mem.del("pkce"); history.replaceState(null, "", location.pathname);
+    const s = mem.get("pkce", {}); mem.del("pkce");
     if (q.has("error")) return say("No se ha dado permiso en Spotify. Sigue la muestra, sin sonido");
     if (!s.st || q.get("state") !== s.st) return say("La conexión no se ha completado. Prueba otra vez");
     try { await token({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: here, code_verifier: s.v }) }
-    catch { return say("Spotify no ha aceptado la conexión. Revisa el Client ID y la dirección") }
+    catch { return say("Spotify no ha aceptado la conexión. Prueba otra vez") }
   }
   if (mem.get("llave", null)) start();
 }
