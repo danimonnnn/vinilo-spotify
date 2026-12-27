@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tocadiscos para Spotify</title>
-<meta name="claude:search" content="Un tocadiscos a pantalla completa para Spotify: la canción que suena aparece como un vinilo que gira, con su funda y un brazo que avanza con la canción. Se desliza el disco para cambiar de canción, se arrastra la aguja para adelantar o retroceder, se elige el acabado y se comparte con amigos. Reproductor de vinilos, now playing, pantalla de ambiente.">
+<meta name="claude:search" content="Un tocadiscos a pantalla completa para Spotify: la canción que suena aparece como un vinilo que gira, con su funda y un brazo que avanza con la canción. Se desliza el disco para cambiar de canción, se arrastra la aguja para adelantar o retroceder, se elige el acabado y se ve en una sala privada qué están escuchando los amigos. Reproductor de vinilos, now playing, pantalla de ambiente.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,10 +42,16 @@ body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.
 .ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
 .ico svg{width:22px;height:22px;fill:currentColor}
 #bar .ico{background:var(--panel)}
+#note{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#friends{display:flex;align-items:center;gap:9px;max-width:330px}#pila{display:flex;flex:none}#pila svg{width:23px;height:23px;fill:currentColor}#pila .mini{width:32px}#pila .mini+.mini{margin-left:-11px}#pila .mini::after{display:none}
+#cuantos{overflow:hidden;text-overflow:ellipsis}
+.mini{position:relative;display:block;flex:none;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,transparent 45%,rgb(255 255 255/.1) 46% 47.5%,transparent 48.5% 57%,rgb(255 255 255/.1) 58% 59.5%,transparent 60.5%),#15181a;box-shadow:0 2px 6px rgb(0 0 0/.4),inset 0 0 0 1px rgb(255 255 255/.16);animation:spin 6s linear infinite paused}
+.mini.va{animation-play-state:running}.mini img{position:absolute;inset:24%;width:52%;height:52%;border-radius:50%;object-fit:cover}.mini::after{content:"";position:absolute;inset:46.5%;border-radius:50%;background:#15181a;box-shadow:0 0 0 2px #fbfaf7}
 </style>
 <header id="bar">
   <p id="note" role="status">Muestra inventada, sin sonido</p>
   <button class="pill" id="connect">Conectar Spotify</button>
+  <button class="pill" id="friends" aria-label="Amigos"><span id="pila"><svg viewBox="0 0 24 24"><path d="M9 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zm7.300-.3a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 19.500c0-3.600 3-6 7-6s7 2.400 7 6zm15.900 0H22c0-3-2.100-5.300-5.700-5.300-.5 0-.9 0-1.300.1 1.800 1.200 2.900 3 2.900 5.200z"/></svg></span><span id="cuantos">Amigos</span></button>
   <button class="ico" id="share" aria-label="Compartir con amigos"><svg viewBox="0 0 24 24"><path d="M12 2l5 5-1.5 1.5L13 6v9h-2V6L8.500 8.500 7 7zM5 10h4v2H7v8h10v-8h-2v-2h4v12H5z"/></svg></button>
   <button class="ico" id="solo" aria-label="Ver solo el vinilo"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 0h2v5h-5v-2h3z"/></svg></button>
 </header>
@@ -137,7 +143,7 @@ body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.
 #opts i::after{content:"";position:absolute;inset:33%;border-radius:50%;background:#fbfaf7}
 #opts [aria-pressed=true]{background:var(--panel);box-shadow:inset 0 0 0 2px var(--ink)}
 #rpm{font-size:14px;font-weight:700}
-@media (max-width:640px){#bar{gap:6px}#note{font-size:13px}.pill{padding:0 13px;font-size:15px}#hint{font-size:13px;bottom:4px}#desk{gap:8px 10px}#keys{gap:0}#low{flex-direction:column;align-items:stretch;gap:6px}#opts{justify-content:center}}
+@media (max-width:640px){#cuantos{display:none}#friends{padding:0 11px}#bar{gap:6px}#note{font-size:13px}.pill{padding:0 13px;font-size:15px}#hint{font-size:13px;bottom:4px}#desk{gap:8px 10px}#keys{gap:0}#low{flex-direction:column;align-items:stretch;gap:6px}#opts{justify-content:center}}
 @media (max-height:640px){#low{display:none}}
 /* iPad y ordenador: los discos recientes van al lateral y el tocadiscos crece */
 @media (min-width:900px) and (min-aspect-ratio:12/10) and (min-height:560px){
@@ -181,6 +187,15 @@ dialog input{width:100%;height:46px;font:16px ui-monospace,monospace;padding:0 1
 dialog .row{display:flex;flex-wrap:wrap;gap:8px}
 dialog button{min-height:44px;padding:0 18px;border-radius:22px;background:#e3e0d8;font-weight:500}
 dialog button.main{background:#1b2024;color:#fbfaf7}
+dialog textarea{width:100%;height:150px;font:13px/1.4 ui-monospace,monospace;padding:10px 12px;border:0;border-radius:8px;background:#eceae4;color:#1b2024;resize:none;margin:6px 0}
+dialog label b{display:block}.chico{font-size:15px;line-height:1.4;color:#4a5157}dialog #own{background:none;border:0;border-radius:4px;box-shadow:none;min-height:0;padding:12px 0;margin:-12px 0;font:inherit;color:inherit;text-decoration:underline}
+#sala ul{list-style:none;padding:0;margin:0 0 16px}
+.amigo{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #dedad0}.amigo:first-child{border-top:0}
+.amigo .mini{width:78px}.amigo p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.amigo .n{font-size:14px;color:#4a5157}.amigo .n b{color:#1b2024;font-size:16px}.amigo .s{font-weight:700;font-size:18px;line-height:1.25}
+.amigo .b{height:4px;border-radius:2px;margin-top:8px;background:linear-gradient(90deg,#d8492f var(--p,0%),#dedad0 var(--p,0%))}
+.amigo button{padding:0 15px}
+.sw{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 16px!important;border-radius:14px!important;margin-bottom:12px}.sw span{flex:1}.sw i{flex:none;width:50px;height:30px;border-radius:15px;background:#b9b5aa;position:relative;transition:background .2s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}.sw[aria-checked=true] i{background:#d8492f}.sw[aria-checked=true] i::after{left:23px}
+@media(max-width:420px){.amigo{grid-template-columns:62px minmax(0,1fr) auto;gap:11px}.amigo .mini{width:62px}.amigo .n,.amigo .s{white-space:normal}.amigo .s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:17px}.amigo button{padding:0 13px}}
 dialog button:focus-visible,dialog input:focus-visible{outline-color:#0d5c8c}
 #bad{color:#a3231a;margin:0 0 10px}
 </style>
@@ -191,7 +206,7 @@ dialog button:focus-visible,dialog input:focus-visible{outline-color:#0d5c8c}
     <p>Para usarla con tu música, abre el archivo <b>index.html</b> desde una dirección web tuya, por ejemplo GitHub Pages. Allí este mismo botón te guía para conectar tu cuenta.</p>
   </div>
   <form id="form">
-    <div id="guest" hidden><p>Esta página ya viene preparada: solo tienes que entrar con tu cuenta de Spotify. Quien te pasó el enlace tiene que haberte añadido antes a su lista de invitados.</p><p><button type="button" id="own">Usar mi propia app de Spotify</button></p></div>
+    <div id="guest" hidden><p id="paso1" hidden><b>Paso 1 de 2: tu Spotify</b></p><p>Esta página ya viene preparada: solo tienes que entrar con tu cuenta de Spotify. Quien te pasó el enlace tiene que haberte añadido antes a su lista de invitados.</p></div>
     <ol id="steps">
       <li>Entra en el <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">panel de desarrolladores de Spotify</a> con tu cuenta Premium y crea una app con «Web API» marcada.</li>
       <li>En «Redirect URI» pega esta dirección, tal cual:<code id="uri"></code><button type="button" id="copy">Copiar dirección</button></li>
@@ -200,17 +215,63 @@ dialog button:focus-visible,dialog input:focus-visible{outline-color:#0d5c8c}
     <p id="bad" role="alert" hidden></p>
   </form>
   <div class="row"><button class="main" id="go" form="form">Conectar</button><button type="button" id="close">Cerrar</button></div>
+  <p id="otra" class="chico" style="margin:14px 0 0" hidden>¿No estás en su lista y tienes Premium? <button type="button" id="own">Usar mi propia app de Spotify</button></p>
 </dialog>
 
 <dialog id="inv" aria-labelledby="ih">
   <h2 id="ih">Compartir con amigos</h2>
-  <p>Cada persona conecta su propia cuenta y ve su propia música.</p>
+  <p>Cada persona conecta su propia cuenta y ve su propia música. <span id="consala" hidden>Este enlace también da entrada a tu sala: quien lo tenga verá qué escucháis, así que envíalo solo a tus amigos.</span></p>
   <ol>
     <li>En el <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">panel de Spotify</a>, abre tu app y entra en «User Management». Añade el nombre y el correo de la cuenta de Spotify de cada amigo. Caben 5, además de ti. Para verlo no necesitan Premium; para pausar, saltar o mover la aguja, sí.</li>
     <li>Envíales este enlace:<code id="link"></code><span class="row"><button type="button" class="main" id="send">Enviar enlace</button><button type="button" id="copy2">Copiar</button></span></li>
   </ol>
   <p id="noid" hidden>Conecta primero tu Spotify para que el enlace lleve tu app incluida. Sin eso, cada amigo tendría que crear la suya.</p>
   <button type="button" id="close2">Cerrar</button>
+</dialog>
+
+<dialog id="sala" aria-labelledby="sh">
+  <h2 id="sh">Amigos</h2>
+  <div id="sdentro">
+    <ul id="gente"></ul>
+    <p id="ssolo" class="chico" hidden>Aún no hay nadie más. Invita a tus amigos y aparecerán aquí cuando abran su tocadiscos.</p>
+    <button type="button" class="sw" id="scomp" role="switch"><span><b>Enseñar lo que escucho</b><br><span class="chico" id="scompt"></span></span><i></i></button>
+    <p class="chico" id="snota">Cada uno aparece mientras tiene el tocadiscos abierto. Después queda lo último que puso.</p>
+    <div class="row"><button type="button" class="main" id="sinv">Invitar</button><button type="button" id="ssale">Salir de la sala</button></div>
+  </div>
+  <form id="screa">
+    <p style="margin:0 0 18px"><label for="senl"><b>¿Te han pasado un enlace? Pégalo aquí</b></label><input id="senl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#sala=…"></p>
+    <h3 style="margin:0 0 6px;font-size:20px">Crear una sala</h3>
+    <p style="margin-top:0">Tus amigos y tú veréis qué está escuchando cada uno. Se prepara una sola vez, tarda unos 5 minutos y es gratis.</p>
+    <ol>
+      <li>Entra en <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase</a> con tu cuenta de Google y crea un proyecto. Puedes desactivar Google Analytics.</li>
+      <li>En el menú, abre «Databases &amp; Storage», luego «Realtime Database», y pulsa «Create database». Elige la ubicación de Bélgica y el modo bloqueado («locked mode»).</li>
+      <li>En la pestaña «Rules», borra lo que haya, pega esto y pulsa «Publish»:<textarea id="reglas" readonly aria-label="Reglas de la base de datos">{
+  "rules": {
+    "salas": {
+      "$sala": {
+        ".read": "$sala.length === 32",
+        "$quien": {
+          ".write": "$sala.length === 32 && $quien.length === 16",
+          ".validate": "newData.hasChildren(['c', 't'])",
+          "c": { ".validate": "newData.isString() && newData.val().length < 2000" },
+          "t": { ".validate": "newData.val() === now" },
+          "$otro": { ".validate": false }
+        }
+      }
+    }
+  }
+}</textarea><button type="button" id="copyr">Copiar reglas</button></li>
+      <li><label for="sdir">En la pestaña «Data», copia la dirección que empieza por https:// y pégala aquí.</label><input id="sdir" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…firebasedatabase.app"></li>
+    </ol>
+  </form>
+  <form id="sentra">
+    <p id="sinvita" hidden></p>
+    <label for="snom">Tu nombre, como quieres que lo vean</label><input id="snom" maxlength="24" autocomplete="given-name" form="sentra">
+    <p class="chico" style="margin:14px 0">Al entrar, das permiso para enseñar tu nombre, la canción que suena, su artista y su portada a quien tenga el enlace de la sala. Se cifra en tu dispositivo antes de enviarse. No se guarda un historial: solo lo último que has puesto. Se borra al dejar de compartir, al salir o al desconectar Spotify. Si no vuelves, lo borra tras dos días la próxima persona que abra la sala.</p>
+    <p id="smal" role="alert" style="color:#a3231a" hidden></p>
+    <div class="row"><button class="main" id="sgo">Entrar</button></div>
+  </form>
+  <p style="margin:10px 0 0;display:flex;align-items:center;justify-content:space-between"><button type="button" id="scierra">Cerrar</button><span class="chico" id="sver"></span></p>
 </dialog>
 
 <script>
@@ -221,6 +282,18 @@ const mem = {
   set(k, v) { try { localStorage.setItem("vinilo." + k, JSON.stringify(v)) } catch {} },
   del(k) { try { localStorage.removeItem("vinilo." + k) } catch {} },
 };
+
+const VERSION = 5;
+/** Si en la web hay una versión más nueva, la carga. Así nadie se queda con una copia antigua. */
+let mirada = 0;
+async function alDia() {
+  if (framed || !/^http/.test(location.protocol) || Date.now() - mirada < 18e5 || document.querySelector("dialog[open]")) return; mirada = Date.now();
+  try {
+    const t = await (await fetch(location.pathname + location.search, { cache: "reload" })).text(), v = Number(/const VERSION = (\d+)/.exec(t)?.[1] ?? 0);
+    if (v > VERSION && mem.get("recarga", 0) !== v) { mem.set("recarga", v); location.reload() }
+  } catch {}
+}
+let framed = false; try { framed = window.self !== window.top } catch { framed = true }
 
 /* ---------- Discos de muestra: fundas dibujadas, música inventada ---------- */
 const svg = s => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" font-family="Helvetica,Arial,sans-serif" font-weight="700">${s}</svg>`);
@@ -402,7 +475,7 @@ async function api(path, method = "GET", data, again) {
 function track(i) {
   if (!i) return null;
   const im = i.album?.images ?? i.images ?? i.show?.images ?? [];
-  return { id: i.id ?? i.uri, uri: i.uri, name: i.name ?? "Sin título", artist: i.artists?.map(a => a.name).join(", ") || i.show?.publisher || i.show?.name || "", album: i.album?.name ?? i.show?.name ?? "", dur: i.duration_ms || 1, img: im[0]?.url, small: im.at(-1)?.url, link: i.external_urls?.spotify };
+  return { id: i.id ?? i.uri, uri: i.uri, name: i.name ?? "Sin título", artist: i.artists?.map(a => a.name).join(", ") || i.show?.publisher || i.show?.name || "", album: i.album?.name ?? i.show?.name ?? "", dur: i.duration_ms || 1, img: im[0]?.url, mid: (im[1] ?? im[0])?.url, small: im.at(-1)?.url, link: i.external_urls?.spotify };
 }
 let timer = 0, lastId = null, busy = false, again = false, expect = null;
 const later = ms => { clearTimeout(timer); timer = setTimeout(poll, ms) };
@@ -416,7 +489,7 @@ async function poll() {
     const p = await api("/me/player?additional_types=track,episode"), t = track(p?.item);
     if (t) {
       Object.assign(S, { track: t, playing: !!p.is_playing, pos: p.progress_ms ?? 0, at: performance.now() });
-      say(p.device?.name ? "Suena en " + p.device.name : "Conectado a Spotify");
+      say(p.device?.name ? "Suena en " + p.device.name : "Conectado a Spotify"); cuenta();
     } else { S.pos = pos(); S.playing = false; say("Nada sonando. Pon algo en Spotify y aparecerá aquí") }
     if (t?.id !== lastId || !lastId) { await recent(!t); lastId = t?.id ?? "-" }
     draw();
@@ -437,10 +510,11 @@ async function recent(empty) {
   } catch (e) { if (e.gone) throw e }
 }
 function start() {
-  S.live = true; lastId = null; $("connect").textContent = "Desconectar"; say("Conectando con Spotify"); poll();
+  S.live = true; lastId = null; $("connect").textContent = "Desconectar"; say("Conectando con Spotify"); poll().then(quien);
+  if (mem.get("invitacion", null)) setTimeout(abreSala, 900);
 }
 function bye(msg) {
-  clearTimeout(timer); mem.del("llave"); S.live = false; $("connect").textContent = "Conectar Spotify";
+  clearTimeout(timer); callo(); mem.del("spot"); mem.del("llave"); S.live = false; $("connect").textContent = "Conectar Spotify";
   crate(demo); Object.assign(S, { track: demo[0], playing: true, pos: 48000, at: performance.now() });
   draw(); say(msg);
 }
@@ -570,33 +644,168 @@ $("solo").onclick = e => { e.stopPropagation(); solo(true) };
 $("app").addEventListener("click", e => { if (body.classList.contains("solo") && !e.target.closest("#sleeve,#disc,#solo,#grip")) solo(false) });
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) body.classList.remove("solo") });
 addEventListener("keydown", e => {
-  if ($("dlg").open || $("inv").open || e.target.matches("input") || e.metaKey || e.ctrlKey) return;
+  if ($("dlg").open || $("inv").open || $("sala").open || e.target.matches("input") || e.metaKey || e.ctrlKey) return;
   if (e.key === " " && !e.target.closest("button,a")) { e.preventDefault(); toggle() }
   else if (e.key === "ArrowRight") swap(1); else if (e.key === "ArrowLeft") swap(-1);
   else if (e.key === "f") solo(!body.classList.contains("solo")); else if (e.key === "Escape") solo(false);
 });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (S.live) poll(); if (body.classList.contains("solo")) awake() } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { alDia(); if (S.live) poll(); if (body.classList.contains("solo")) awake() } });
+
+/** La dirección de la página. Guarda también la invitación pendiente, para que siga ahí al añadirla a la pantalla de inicio. */
+const direccion = () => { const i = mem.get("invitacion", null); history.replaceState(null, "", i ? invite().split("#")[0] + "#sala=" + i.u.slice(8) + "~" + i.s : invite()) };
+
+/* ---------- Sala de amigos ----------
+   Cada persona escribe en una base de datos de Firebase lo que suena en su tocadiscos, y las demás lo reciben al momento.
+   El enlace lleva un secreto. De él salen el nombre de la sala y la clave de cifrado (AES-GCM), así que ni Google ni nadie
+   sin el enlace puede leer qué se escucha. Va detrás de «#», que los navegadores no envían al servidor. */
+const SALA = { id: null, clave: null, flujo: null, gente: new Map(), crudo: {}, desfase: 0, ultimo: null, espera: 0, mal: "" };
+const sala = () => mem.get("sala", null), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const deB64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const resumen = t => crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+const esBase = u => /^https:\/\/[a-z0-9-]+(\.firebaseio\.com|\.[a-z0-9-]+\.firebasedatabase\.app)$/.test(u);
+const yo = () => { let y = mem.get("yo", null); if (!y) { y = { id: hex(crypto.getRandomValues(new Uint8Array(8))), n: "" }; mem.set("yo", y) } return y };
+const comparto = () => !!sala() && mem.get("comparto", true);
+function leeEnlace(h) { const [u, c] = (/^#sala=(.+)$/.exec(h)?.[1] ?? "").split("~"), base = "https://" + u; return esBase(base) && /^[\w-]{22}$/.test(c ?? "") ? { u: base, s: c } : null }
+async function cifra(o) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, SALA.clave, new TextEncoder().encode(JSON.stringify(o)))), t = new Uint8Array(12 + c.length); t.set(iv); t.set(c, 12); return b64(t) }
+async function descifra(t) { const b = deB64(t); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, SALA.clave, b.slice(12)))) }
+/** La cuenta de Spotify, para salir una sola vez aunque se abra en el móvil y en el iPad. No se enseña a nadie. */
+async function quien() {
+  if (!S.live) return; if (!mem.get("spot", null)) try { const m = await api("/me"); if (m?.id) mem.set("spot", { id: m.id, n: (m.display_name ?? "").slice(0, 24) }) } catch { return }
+  const x = sala(), antes = SALA.yo; if (x && SALA.clave && antes !== await miId(x.s)) { callo(); await prepara(x); cuenta(true) }
+}
+const miId = async c => { const q = mem.get("spot", null); return q ? hex(await resumen(`yo:${q.id}:${c}`)).slice(0, 16) : yo().id };
+async function prepara(x) { SALA.yo = await miId(x.s); SALA.id = hex(await resumen("sala:" + x.s)).slice(0, 32); SALA.clave = await crypto.subtle.importKey("raw", await resumen("clave:" + x.s), "AES-GCM", false, ["encrypt", "decrypt"]); SALA.base = x.u }
+const ruta = q => `${SALA.base}/salas/${SALA.id}${q ? "/" + q : ""}.json`;
+async function escribe(o) {
+  const r = await fetch(ruta(SALA.yo), { method: "PUT", body: JSON.stringify({ c: await cifra(o), t: { ".sv": "timestamp" } }) });
+  if (!r.ok) { let c; try { c = (await r.json()).correctUrl } catch {} throw Object.assign(new Error("sala " + r.status), { status: r.status, buena: c }) }
+}
+/** Lo que suena ahora, sin nada más que lo que se enseña. */
+function ficha() {
+  const t = S.live && S.track && !S.track.id.startsWith("demo") ? S.track : null;
+  return { n: yo().n, ...(t && { s: t.name.slice(0, 120), a: t.artist.slice(0, 120), g: t.mid, u: t.uri, d: Math.round(t.dur), p: Math.round(pos()), y: S.playing }) };
+}
+/** Avisa a la sala solo cuando cambia algo: canción, pausa o un salto en la canción. */
+async function cuenta(ya) {
+  if (!SALA.clave || !comparto() || !S.live) return;
+  const f = ficha(), l = SALA.ultimo, cero = Date.now() - f.p, nuevo = !l || l.u !== f.u || l.y !== f.y || l.n !== f.n || Math.abs(f.y ? cero - l.cero : f.p - l.p) > 5000;
+  if (!ya && (!nuevo || Date.now() < SALA.espera)) return;
+  SALA.ultimo = { ...f, cero }; SALA.espera = Date.now() + 1500;
+  try { await escribe(f); SALA.mal = "" } catch (e) { SALA.ultimo = null; SALA.espera = Date.now() + 20000; SALA.mal = e.status === 401 ? "La base de datos no deja escribir. Revisa que las reglas estén publicadas." : "Ahora mismo no llego a la sala. Lo intento de nuevo." }
+}
+/** Borra lo mío: al dejar de compartir, al salir o al desconectar Spotify. */
+function callo() { SALA.ultimo = null; return SALA.clave ? fetch(ruta(SALA.yo), { method: "DELETE", keepalive: true }).catch(() => {}) : null }
+async function lee(id, x) {
+  if (!x?.c) { SALA.gente.delete(id); return }
+  if (id === SALA.yo) { // lo mío, de vuelta: sirve para corregir el reloj de este aparato y para no repetir lo que ya ha contado otro mío
+    if (SALA.ultimo) SALA.desfase = Math.abs(x.t - Date.now()) < 3e3 ? 0 : x.t - Date.now();
+    try { const f = await descifra(x.c); SALA.ultimo = { ...f, cero: x.t - SALA.desfase - f.p } } catch {} return
+  }
+  if (Date.now() + SALA.desfase - x.t > 2 * 864e5) { SALA.gente.delete(id); fetch(ruta(id), { method: "DELETE" }).catch(() => {}); return }
+  try { const f = await descifra(x.c); if (SALA.crudo[id] === x) SALA.gente.set(id, { ...f, t: x.t }) } catch { SALA.gente.delete(id) } // alguien sin la clave: no cuenta
+}
+function escucha() {
+  SALA.flujo?.close(); if (!SALA.clave) return;
+  const f = SALA.flujo = new EventSource(ruta());
+  const llega = async (e, parche) => {
+    if (SALA.flujo !== f) return; const { path, data } = JSON.parse(e.data) ?? {}, k = path.split("/").filter(Boolean);
+    if (!k.length) { if (!parche) SALA.crudo = {}; Object.assign(SALA.crudo, data ?? {}); if (!parche) SALA.gente.clear(); await Promise.all(Object.entries(SALA.crudo).map(([i, x]) => lee(i, x))) }
+    else { if (k.length > 1) SALA.crudo[k[0]] = { ...SALA.crudo[k[0]], [k[1]]: data }; else if (data) SALA.crudo[k[0]] = parche ? { ...SALA.crudo[k[0]], ...data } : data; else delete SALA.crudo[k[0]]; await lee(k[0], SALA.crudo[k[0]]) }
+    pintaSala();
+  };
+  f.addEventListener("put", e => llega(e, false)); f.addEventListener("patch", e => llega(e, true));
+  f.addEventListener("cancel", () => { f.close(); SALA.mal = "La base de datos no deja leer. Revisa que las reglas estén publicadas."; pintaSala() });
+  f.onerror = () => { if (f.readyState === 2 && SALA.flujo === f) setTimeout(() => { if (SALA.flujo === f && !document.hidden) escucha() }, 6000) };
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && SALA.clave && SALA.flujo?.readyState !== 1) escucha() });
+
+/* Lo que se ve */
+const hace = ms => { const m = Math.round(ms / 60000); return m < 2 ? "hace un momento" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : m < 2880 ? "ayer" : "hace días" };
+/** Si no llega otro aviso, la canción se da por acabada cuando le toca. */
+function como(f) { const dt = Date.now() + SALA.desfase - f.t; if (!f.s) return { va: false, txt: "en la sala, sin música" }; if (f.y && dt < f.d - f.p + 15000) return { va: true, txt: "sonando ahora", p: Math.min(1, (f.p + Math.max(0, dt)) / f.d) }; return { va: false, txt: f.y ? "lo puso " + hace(dt - (f.d - f.p)) : "en pausa, " + hace(dt), p: f.y ? 1 : f.p / f.d } }
+const segura = g => framed || /^https:\/\/[a-z0-9-]+\.(scdn\.co|spotifycdn\.com)\//.test(g ?? "") ? g : null;
+const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k.filter(x => x != null)); return e };
+function mini(f, va) { const m = el("span", "mini" + (va ? " va" : "")), g = segura(f.g); if (g) { const i = el("img"); i.alt = ""; i.src = g; m.append(i) } return m }
+const orden = () => [...SALA.gente.entries()].map(([id, f]) => ({ id, f, c: como(f) })).sort((a, b) => b.c.va - a.c.va || b.f.t - a.f.t);
+let firma = "";
+function pintaSala() {
+  const l = orden(), van = l.filter(x => x.c.va), dentro = framed || !!sala(), sig = JSON.stringify([l.map(x => [x.id, x.f.n, x.f.s, x.c.va]), dentro, S.live]);
+  if (sig !== firma) {
+    firma = sig;
+    const icono = pintaSala.icono ??= $("pila").firstElementChild;
+    $("pila").replaceChildren(...(van.length ? van.slice(0, 3).map(x => mini(x.f, true)) : [icono]));
+    $("cuantos").textContent = van.length === 1 ? `${van[0].f.n}: ${van[0].f.s}` : van.length ? `${van[0].f.n} y ${van.length - 1} más escuchando` : "Amigos";
+    $("friends").setAttribute("aria-label", van.length ? "Amigos, escuchando ahora: " + van.map(x => x.f.n).join(", ") : "Amigos");
+    $("gente").replaceChildren(...l.map(({ id, f, c }) => {
+      const n = el("p", "n", el("b", "", f.n || "Alguien"), " · ", el("span")), caja = el("div", "", n, el("p", "s", f.s ?? "Sin música"), f.s ? el("p", "", f.a) : null, f.s ? el("div", "b") : null), li = el("li", "amigo", mini(f, c.va), caja);
+      li.dataset.id = id;
+      if (f.s && (S.live || framed) && (framed || /^spotify:(track|episode):\w{22}$/.test(f.u ?? ""))) { const b = el("button", "", "Poner"); b.type = "button"; b.setAttribute("aria-label", `Poner ${f.s} en mi tocadiscos`); b.onclick = () => ponDe(f); li.append(b) }
+      return li;
+    }));
+  }
+  for (const li of $("gente").children) { const f = SALA.gente.get(li.dataset.id); if (!f) continue; const c = como(f); li.querySelector(".n span").textContent = c.txt; li.querySelector(".b")?.style.setProperty("--p", (c.p ?? 0) * 100 + "%") }
+  $("ssolo").hidden = l.length > 0; $("scomp").setAttribute("aria-checked", framed || comparto()); $("scompt").textContent = SALA.mal || (!S.live && !framed ? "Conecta tu Spotify para que te vean" : framed || comparto() ? `Te ven como ${framed ? "Dani" : yo().n}` : "Nadie ve lo que pones");
+}
+async function ponDe(f) {
+  $("sala").close();
+  if (framed) { const t = demo.find(x => x.name === f.s); if (t) put(t); return }
+  const t = { id: f.u.split(":")[2], uri: f.u, name: f.s, artist: f.a, album: "", dur: f.d, img: segura(f.g), small: segura(f.g) };
+  S.track = t; S.playing = true; setPos(0); draw(); order("/me/player/play", "PUT", { uris: [f.u] });
+}
+function abreSala() {
+  const inv = framed ? null : mem.get("invitacion", null), dentro = framed || (!!sala() && !inv);
+  $("sdentro").hidden = !dentro; $("screa").hidden = dentro || !!inv; $("sentra").hidden = dentro; $("smal").hidden = true;
+  $("ssale").hidden = $("sinv").hidden = framed; if (framed) $("snota").textContent = "Muestra con amigos y canciones inventados. En tu web saldrán los de verdad.";
+  $("sinvita").hidden = !inv; $("sinvita").textContent = "Paso 2 de 2. Es una sala privada para ver entre amigos qué está escuchando cada uno." + (sala() && inv ? " Al entrar, saldrás de la sala en la que estás ahora." : "") + (S.live ? "" : " Después conecta tu Spotify con el botón de arriba.");
+  $("sgo").textContent = inv ? "Entrar y compartir" : "Crear la sala"; if (!dentro) $("snom").value ||= yo().n || mem.get("spot", null)?.n || ""; $("sver").textContent = "Versión " + VERSION; firma = ""; pintaSala(); if (!$("sala").open) $("sala").showModal();
+}
+$("friends").onclick = abreSala; $("scierra").onclick = () => { const i = mem.get("invitacion", null); if (i) mem.set("noinv", i.s); mem.del("invitacion"); direccion(); $("sala").close() };
+$("copyr").onclick = () => copied($("copyr"), $("reglas").value, $("reglas"));
+$("senl").oninput = () => { // en iPhone y iPad los enlaces se abren en el navegador: así se entra también desde la app instalada
+  let u; try { u = new URL($("senl").value.trim()) } catch { return } const x = leeEnlace(u.hash); if (!x) return;
+  if (isId(u.searchParams.get("app")) && !mem.get("llave", null)) { mem.set("cliente", u.searchParams.get("app")); history.replaceState(null, "", invite()) }
+  $("senl").value = ""; mem.set("invitacion", x); if (S.live) abreSala(); else { $("sala").close(); $("connect").click() }
+};
+$("screa").onsubmit = e => { e.preventDefault(); $("sentra").requestSubmit() };
+$("sentra").onsubmit = async e => {
+  e.preventDefault(); const mal = t => { $("smal").textContent = t; $("smal").hidden = false }, inv = mem.get("invitacion", null), n = $("snom").value.trim().slice(0, 24);
+  const x = inv ?? { u: (/https:\/\/[a-z0-9.-]+/i.exec($("sdir").value.includes("console.") ? "" : $("sdir").value)?.[0] ?? $("sdir").value.trim()).toLowerCase(), s: b64(crypto.getRandomValues(new Uint8Array(16))) };
+  if (/console\.firebase/.test(x.u)) return mal("Esa es la dirección de la página de Firebase. La que hace falta está dentro, en la pestaña «Data», justo encima de los datos. Acaba en firebasedatabase.app.");
+  if (!esBase(x.u)) return mal("La dirección debe empezar por https:// y acabar en firebasedatabase.app o firebaseio.com."); if (!n) return mal("Escribe tu nombre.");
+  $("sgo").disabled = true; const antes = sala();
+  try {
+    if (antes && antes.s !== x.s) await callo();
+    mem.set("yo", { ...yo(), n }); await quien(); await prepara(x);
+    try { await escribe(ficha()) } catch (e) { const c = (e.buena ?? "").replace(/\/+$/, ""); if (!esBase(c)) throw e; x.u = c; await prepara(x); await escribe(ficha()) } // si la región no era esa, Firebase dice cuál es
+    mem.set("sala", x); mem.set("comparto", true); mem.del("invitacion"); SALA.mal = ""; SALA.gente.clear(); direccion(); escucha(); if (!S.live) callo(); abreSala();
+  } catch (err) { if (antes) prepara(antes); else SALA.clave = null; mal(err.status === 401 ? "La base de datos no deja escribir. Revisa que hayas pegado las reglas y pulsado «Publish»." : "No he podido llegar a esa base de datos. Revisa la dirección y tu conexión.") }
+  finally { $("sgo").disabled = false }
+};
+$("scomp").onclick = () => { if (framed) return; const on = !comparto(); mem.set("comparto", on); if (on) cuenta(true); else callo(); pintaSala() };
+$("sinv").onclick = () => { $("sala").close(); $("share").onclick() };
+$("ssale").onclick = () => { mem.set("noinv", sala()?.s ?? ""); SALA.flujo?.close(); SALA.flujo = null; callo(); SALA.clave = null; SALA.gente.clear(); SALA.crudo = {}; mem.del("sala"); direccion(); $("sala").close(); pintaSala() };
+async function entraSala() { const x = sala(); if (x) { try { await prepara(x); escucha() } catch {} } pintaSala() }
+setInterval(pintaSala, 1000);
 
 /* ---------- Ventana de conexión ---------- */
-let framed = false; try { framed = window.self !== window.top } catch { framed = true }
 const wrong = !framed && (location.protocol !== "https:" && location.hostname !== "127.0.0.1");
 const isId = t => /^[0-9a-f]{32}$/i.test(t ?? "");
-const invite = () => here + (isId(mem.get("cliente", "")) ? "?app=" + mem.get("cliente", "") : "");
-const guest = on => { $("guest").hidden = !on; $("steps").hidden = on };
+const invite = () => here + (isId(mem.get("cliente", "")) ? "?app=" + mem.get("cliente", "") : "") + (sala() ? "#sala=" + sala().u.slice(8) + "~" + sala().s : "");
+const guest = on => { $("guest").hidden = !on; $("otra").hidden = !on; $("steps").hidden = on };
 const copied = async (btn, text, el) => { try { await navigator.clipboard.writeText(text); btn.textContent = "Copiado" } catch { getSelection().selectAllChildren(el) } };
 const bad = t => { $("bad").textContent = t; $("bad").hidden = !t };
 $("connect").onclick = () => {
   if (S.live) return bye("Desconectado. Esto vuelve a ser la muestra, sin sonido");
   $("framed").hidden = !framed; $("form").hidden = $("go").hidden = framed;
-  $("uri").textContent = here; $("cid").value = mem.get("cliente", ""); guest(isId(mem.get("cliente", "")));
+  $("uri").textContent = here; $("cid").value = mem.get("cliente", ""); guest(isId(mem.get("cliente", ""))); $("paso1").hidden = !mem.get("invitacion", null);
   bad(wrong ? "Spotify solo acepta direcciones https o http://127.0.0.1. Abre la página desde una de ellas para conectar." : "");
-  $("dlg").showModal();
+  $("dlg").showModal(); if (!$("guest").hidden) $("go").focus({ preventScroll: true });
 };
 $("close").onclick = () => $("dlg").close();
 $("copy").onclick = () => copied($("copy"), here, $("uri"));
 $("own").onclick = () => { guest(false); $("cid").focus() };
 $("share").hidden = framed;
-$("share").onclick = () => { $("link").textContent = invite(); $("noid").hidden = isId(mem.get("cliente", "")); $("copy2").textContent = "Copiar"; $("inv").showModal() };
+$("share").onclick = () => { $("link").textContent = invite(); $("noid").hidden = isId(mem.get("cliente", "")); $("consala").hidden = !sala(); $("copy2").textContent = "Copiar"; $("inv").showModal() };
 $("send").hidden = !navigator.share;
 $("send").onclick = () => navigator.share({ title: "Tocadiscos para Spotify", text: "Mira tu Spotify como un vinilo", url: invite() }).catch(() => {});
 $("copy2").onclick = () => copied($("copy2"), invite(), $("link"));
@@ -625,11 +834,17 @@ async function boot(h) {
   if (!h) enter();
   setInterval(() => { tick(); if (!S.live && S.playing && S.track && !swapping && !lifted && pos() >= S.track.dur) swap(1) }, 500);
   $("hint").hidden = mem.get("gestos", false);
-  if (framed) return;
-  const q = new URLSearchParams(location.search);
+  if (framed) { // muestra
+    const t = Date.now(), f = (d, n, y, p, at) => ({ n, s: d.name, a: d.artist, g: d.img, u: "", d: d.dur, p, y, t: t - at });
+    SALA.gente = new Map([["a", f(demo[2], "Ana", true, 62000, 0)], ["b", f(demo[1], "Leo", true, 20000, 0)], ["c", f(demo[3], "Marta", false, 90000, 25 * 60000)]]); return pintaSala();
+  }
+  const q = new URLSearchParams(location.search), inv = leeEnlace(location.hash);
+  const instalada = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; // el icono guarda el enlace: si ya dijo que no, no se le vuelve a preguntar
+  if (inv && inv.s !== sala()?.s && !(instalada && mem.get("noinv", "") === inv.s)) mem.set("invitacion", inv); // antes que nada: lo de abajo reescribe la dirección
+  entraSala();
   if (isId(q.get("app")) && !mem.get("llave", null)) mem.set("cliente", q.get("app"));
   // La dirección lleva siempre el Client ID (es público), para que no se pierda al añadirla a la pantalla de inicio
-  history.replaceState(null, "", invite());
+  direccion();
   if (q.has("code") || q.has("error")) {
     const s = mem.get("pkce", {}); mem.del("pkce");
     if (q.has("error")) return say("No se ha dado permiso en Spotify. Sigue la muestra, sin sonido");
@@ -637,7 +852,10 @@ async function boot(h) {
     try { await token({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: here, code_verifier: s.v }) }
     catch { return say("Spotify no ha aceptado la conexión. Prueba otra vez") }
   }
-  if (mem.get("llave", null)) start();
+  alDia();
+  if (mem.get("llave", null)) start(); else if (mem.get("invitacion", null)) { // primero Spotify, después la sala
+    say("Te han invitado a una sala. Conecta tu Spotify para entrar"); $("connect").click();
+  }
 }
 window.claude?.hot?.snapshot?.(() => ({ i: Math.max(0, demo.indexOf(S.track)), playing: S.playing, pos: pos(), out: $("stage").classList.contains("out") }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
