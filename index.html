@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tocadiscos para Spotify</title>
-<meta name="claude:search" content="Un tocadiscos a pantalla completa para Spotify: la canción que suena aparece como un vinilo que gira, con su funda y un brazo que avanza con la canción. Se desliza el disco para cambiar de canción, se arrastra la aguja para adelantar o retroceder, se diseña el disco con tus colores y, en una sala privada, se ve qué escuchan los amigos y se mandan sugerencias de canciones. Reproductor de vinilos, now playing, pantalla de ambiente.">
+<meta name="claude:search" content="Un tocadiscos a pantalla completa para Spotify: la canción que suena aparece como un vinilo que gira, con su funda y un brazo que avanza con la canción. Se desliza el disco para cambiar de canción, se arrastra la aguja para adelantar o retroceder, se diseña el disco con tus colores, se eligen ambientes de madera, noche o lluvia, hay un modo estudio con reloj y, en una sala privada, se ve qué escuchan los amigos y se mandan sugerencias de canciones. Reproductor de vinilos, now playing, pantalla de ambiente.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,11 +27,14 @@ button{transition:scale .18s}button:not(#disc,#sleeve):active{scale:.93}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
 body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.04;pointer-events:none}
+#fondo{position:fixed;inset:0;width:100%;height:100%}
+body.amb #sleeve,body.amb #disc{box-shadow:0 2.4cqw 5cqw -.6cqw rgb(0 0 0/.75),0 .6cqw 1.4cqw rgb(0 0 0/.45)}body.vivo #disc{-webkit-backdrop-filter:none;backdrop-filter:none}
 #app{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="fondo" aria-hidden="true" hidden></canvas>
 <div id="app">
 
 <style>
@@ -53,7 +56,7 @@ body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.
   <p id="note" role="status">Muestra inventada, sin sonido</p>
   <button class="pill" id="connect">Conectar Spotify</button>
   <button class="pill" id="friends" aria-label="Amigos"><span id="pila"><svg viewBox="0 0 24 24"><path d="M9 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zm7.300-.3a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 19.500c0-3.600 3-6 7-6s7 2.400 7 6zm15.900 0H22c0-3-2.100-5.300-5.700-5.300-.5 0-.9 0-1.300.1 1.800 1.200 2.900 3 2.900 5.200z"/></svg></span><span id="cuantos">Amigos</span><span id="globo" aria-hidden="true" hidden></span></button>
-  <button class="ico" id="share" aria-label="Compartir con amigos"><svg viewBox="0 0 24 24"><path d="M12 2l5 5-1.5 1.5L13 6v9h-2V6L8.500 8.500 7 7zM5 10h4v2H7v8h10v-8h-2v-2h4v12H5z"/></svg></button>
+  <button class="ico" id="mas" aria-label="Más opciones"><svg viewBox="0 0 24 24"><path d="M5 9.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400zm7 0a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400zm7 0a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z"/></svg></button>
   <button class="ico" id="solo" aria-label="Ver solo el vinilo"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 0h2v5h-5v-2h3z"/></svg></button>
 </header>
 
@@ -158,6 +161,22 @@ body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.
   #crate button{width:60px;height:60px}
   #room{margin-right:76px}
 }
+/* Modo estudio */
+#reloj{display:none}
+.foco #hint,.foco #crate,.foco #bar,.foco #desk{display:none}.foco #room{margin:0}
+.foco #reloj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.foco #app{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(290px,.44fr);gap:12px 28px}
+#rhora{margin:0;font-size:clamp(56px,8.4vw,104px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#anillo{position:relative;width:min(230px,30vh);aspect-ratio:1;display:grid;place-content:center}#anillo svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}#anillo circle{fill:none;stroke:var(--line);stroke-width:7}#anillo #arco{stroke:var(--ink);stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+#rfase{margin:0;font-weight:500}#rque{margin:0;font-size:44px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+#reloj button{min-height:44px;padding:0 18px;border-radius:22px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge);font-weight:500}#reloj #rgo{background:var(--ink);color:var(--c1);box-shadow:none;font-weight:700;min-width:118px}
+#reloj .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.paso{display:grid;grid-template-columns:92px 44px 74px 44px;align-items:center;gap:6px;text-align:left}#reloj .paso button{width:44px;padding:0;font-size:22px;line-height:1}.paso span{text-align:center;font-variant-numeric:tabular-nums}
+#rcan{margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foco.pausa #reloj #anillo #arco{stroke:var(--accent)}
+.cambio::after{content:"";position:fixed;inset:0;z-index:15;pointer-events:none;background:var(--accent);animation:luz 1.4s ease-in-out 3}@keyframes luz{0%,100%{opacity:0}50%{opacity:.45}}
+@media (max-aspect-ratio:1/1){.foco #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.foco #reloj{gap:10px;padding-bottom:6px}#rhora{font-size:clamp(44px,12vw,84px)}#anillo{width:min(170px,20vh)}#rque{font-size:34px}}
+@media (max-height:560px){#anillo{width:auto;aspect-ratio:auto;display:block}#anillo svg{display:none}.foco #reloj{gap:8px}}
 .solo #hint,.solo #crate,.solo #bar,.solo #desk{display:none}
 .solo #room{margin:0}.solo #app{padding:8px;grid-template-rows:minmax(0,1fr)}
 </style>
@@ -180,6 +199,15 @@ body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.
     </div>
   </div>
 </section>
+
+<aside id="reloj" aria-label="Modo estudio">
+  <p id="rhora"></p>
+  <div id="anillo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle id="arco" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100"/></svg><p id="rfase" role="status"></p><p id="rque"></p></div>
+  <div class="row"><button id="rgo">Empezar</button><button id="rsalta">Saltar</button></div>
+  <div id="pasos"><div class="paso">Trabajo<button data-c="tr" data-d="-5" aria-label="Menos trabajo">−</button><span id="ptr"></span><button data-c="tr" data-d="5" aria-label="Más trabajo">+</button></div><div class="paso" style="margin-top:6px">Descanso<button data-c="de" data-d="-1" aria-label="Menos descanso">−</button><span id="pde"></span><button data-c="de" data-d="1" aria-label="Más descanso">+</button></div></div>
+  <p id="rcan"></p>
+  <div class="row"><button id="rson" aria-pressed="false"></button><button id="rsale">Salir</button></div>
+</aside>
 </div>
 
 <style>
@@ -224,7 +252,26 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 dialog input[type=range]{border:0;background:none;padding:0;margin:0;height:32px;accent-color:#1b2024}
 #ideas{display:flex;flex-wrap:wrap;gap:8px}#ideas button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;position:relative;box-shadow:0 2px 6px rgb(0 0 0/.25),inset 0 0 0 1px rgb(0 0 0/.18)}#ideas button::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#fbfaf7;box-shadow:0 0 0 1px rgb(0 0 0/.15)}
 #ideas #azar{width:auto;padding:0 18px;border-radius:23px;box-shadow:none}#ideas #azar::after{content:none}
-@media(max-width:420px){.mesa{grid-template-columns:128px minmax(0,1fr);gap:14px}#prueba{padding:8px}}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,auto));gap:4px;padding:4px;margin:0 0 14px;border-radius:26px;background:#e3e0d8}
+dialog .tabs button{padding:0 6px;background:none;position:relative;font-size:16px}dialog .tabs button[aria-selected=true]{background:#1b2024;color:#fbfaf7}.tabs i{position:absolute;right:2px;top:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d8492f;color:#fff;font:700 12px/20px inherit;font-style:normal;font-size:12px;line-height:20px}
+.rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}dialog .rx button{min-height:40px;min-width:46px;padding:0 10px;border-radius:20px;font-size:16px;background:#eceae4}dialog .rx button[aria-pressed=true]{background:#f7cfc4;box-shadow:inset 0 0 0 2px #d8492f}
+.amigo .rx{margin-top:10px}.amigo p.quien,.cancion p.quien{margin-top:6px;font-size:15px;color:#4a5157;white-space:normal}
+.cancion.sola{border-top:0}.voto{color:#a3231a;font-weight:700}
+#sube{position:fixed;z-index:19;font-size:64px;pointer-events:none;animation:sube 2.6s ease-out forwards}@keyframes sube{0%{opacity:0;transform:translate(-50%,20px) scale(.4)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-190px) scale(1)}}
+.fila{display:grid!important;grid-template-columns:28px minmax(0,1fr);gap:0 16px;align-items:center;width:100%;min-height:62px!important;padding:8px 14px!important;border-radius:14px!important;text-align:left;background:none!important}.fila:active{background:#eceae4!important}.fila svg{width:26px;height:26px;fill:#1b2024}.fila b{display:block;font-size:18px;line-height:1.25}.fila span span{font-size:15px;font-weight:400;color:#4a5157}
+#ambs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}#ambs button{padding:0 0 10px;min-height:0;border-radius:12px;overflow:hidden;background:#eceae4;font-weight:700}#ambs button[aria-pressed=true]{outline:3px solid #1b2024;outline-offset:2px}#ambs canvas,#ambs i{display:block;width:100%;aspect-ratio:3/2;margin-bottom:8px}#ambs i{background:linear-gradient(105deg,var(--p1,#c9cbcc),var(--p2,#9fb0ba))}
+#lmios{list-style:none;margin:0 0 16px;padding:0}#lmios .amigo{grid-template-columns:62px minmax(0,1fr)}#lmios .mini{width:62px}#lmios .amigo p{white-space:normal}#lmios .mini::before{content:"";position:absolute;inset:24%;border-radius:50%;background:#fbfaf7}
+/* Tus álbumes: fundas que se pasan con el dedo */
+#albd{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:max(14px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom));background:radial-gradient(120% 90% at 50% 20%,#34383c,#15171a 70%);color:#fbfaf7;color-scheme:dark}#albd[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#albd header,#albd footer{padding:0 max(18px,env(safe-area-inset-left))}#albd header{display:flex;gap:10px;align-items:center;justify-content:space-between}#albd h2{margin:0}#albd h2:focus{outline:none}
+#abusca{width:min(300px,46vw)!important;margin:0!important;border-color:transparent!important;background:rgb(255 255 255/.12)!important;color:#fbfaf7!important}#albd input:focus-visible,#albd button:focus-visible{outline-color:#fbfaf7}
+#cajon{--f:min(46dvh,64vw,430px);display:flex;align-items:center;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:calc(50% - var(--f)*.21);-webkit-overflow-scrolling:touch}#cajon::-webkit-scrollbar{display:none}
+#cajon button{flex:none;width:calc(var(--f)*.42);height:var(--f);padding:0;background:none;border-radius:0;scroll-snap-align:center;position:relative}#cajon button:active{scale:1}
+#cajon img,#cajon button>span{position:absolute;left:50%;top:0;width:var(--f);height:var(--f);margin-left:calc(var(--f)/-2);border-radius:6px;object-fit:cover;background:#3b4045;box-shadow:0 18px 40px rgb(0 0 0/.5);will-change:transform}#cajon button>span{display:grid;place-items:center;padding:12%;font-size:22px;color:#fbfaf7}
+#albd footer{text-align:center}#albd footer p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#atit{font-size:26px;font-weight:700;line-height:1.2}#albd .row{justify-content:center;margin-top:14px}#albd button{color:#fbfaf7;background:rgb(255 255 255/.16)}#albd #cajon button{background:none}#albd button.main{background:#fbfaf7;color:#15171a}
+#aviso2{align-self:center;justify-self:center;max-width:36ch;text-align:center;padding:0 20px}#aviso2 p{margin:0 0 16px}
+.caja{margin-top:18px;padding:14px 16px;border-radius:14px;background:#eceae4}.caja p{margin:0 0 10px}.caja .row button:not(.main){background:#fbfaf7}
+@media(max-width:420px){.amigo .rx{gap:4px}dialog .amigo .rx button{min-width:40px;padding:0 7px}.mesa{grid-template-columns:128px minmax(0,1fr);gap:14px}#prueba{padding:8px}}
 </style>
 <dialog id="dlg" aria-labelledby="dh">
   <h2 id="dh">Conectar Spotify</h2>
@@ -257,16 +304,35 @@ dialog input[type=range]{border:0;background:none;padding:0;margin:0;height:32px
 </dialog>
 
 <dialog id="sala" aria-labelledby="sh">
-  <h2 id="sh">Amigos</h2>
+  <h2 id="sh" tabindex="-1" autofocus>Amigos</h2>
   <div id="sdentro">
-    <ul id="gente"></ul>
-    <p id="ssolo" class="chico" hidden>Aún no hay nadie más. Invita a tus amigos y aparecerán aquí cuando abran su tocadiscos.</p>
-    <button type="button" class="main ancho" id="sug">Sugerir una canción</button>
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-p="ahora">Ahora</button><button type="button" role="tab" data-p="canc">Canciones<i id="tnum" hidden></i></button><button type="button" role="tab" data-p="hoy">Hoy</button><button type="button" role="tab" data-p="mejor">Lo mejor</button></div>
     <p id="sfallo" role="status" hidden></p>
-    <div id="bsug" hidden><h3>Sugerencias</h3><ul id="lsug"></ul></div>
-    <button type="button" class="sw" id="scomp" role="switch"><span><b>Enseñar lo que escucho</b><br><span class="chico" id="scompt"></span></span><i></i></button>
-    <p class="chico" id="snota">Cada uno aparece mientras tiene el tocadiscos abierto. Después queda lo último que puso.</p>
-    <div class="row"><button type="button" id="sinv">Invitar</button><button type="button" id="ssale">Salir de la sala</button></div>
+    <div data-panel="ahora">
+      <ul id="gente"></ul>
+      <p id="ssolo" class="chico" hidden>Aún no hay nadie más. Invita a tus amigos y aparecerán aquí cuando abran su tocadiscos.</p>
+      <button type="button" class="sw" id="scomp" role="switch"><span><b>Enseñar lo que escucho</b><br><span class="chico" id="scompt"></span></span><i></i></button>
+      <p id="smias" hidden></p>
+      <p class="chico" id="snota">Cada uno aparece mientras tiene el tocadiscos abierto. Después queda lo último que puso.</p>
+      <div class="row"><button type="button" id="sinv">Invitar</button><button type="button" id="ssale">Salir de la sala</button></div>
+    </div>
+    <div data-panel="canc" hidden>
+      <button type="button" class="main ancho" id="sug">Sugerir una canción</button>
+      <ul id="lsug"></ul>
+      <p id="bsug" class="chico">Aún no hay sugerencias. Manda la primera y le saldrá un aviso a quien elijas.</p>
+    </div>
+    <div data-panel="hoy" hidden>
+      <p style="margin-top:0">Cada uno elige una canción al día y vota la que más le guste de los demás.</p>
+      <button type="button" class="main ancho" id="dmia">Elegir la mía</button>
+      <ul id="lhoy"></ul>
+      <p id="dayer" hidden></p>
+    </div>
+    <div data-panel="mejor" hidden>
+      <p style="margin-top:0">Las canciones que más os han gustado en los últimos cinco días. Sale de vuestras reacciones y votos, no de lo que escucháis.</p>
+      <ul id="lmejor"></ul>
+      <p id="nmejor" class="chico">Todavía no hay ninguna. Reaccionad a las sugerencias o votad la canción del día.</p>
+      <div class="caja" id="lista"><p><b>Guardarlas en Spotify</b></p><p id="listat"></p><div class="row"><button type="button" class="main" id="listag">Guardar en mi Spotify</button><button type="button" id="listaq" hidden>Dejar de guardar</button></div></div>
+    </div>
   </div>
   <form id="screa">
     <p style="margin:0 0 18px"><label for="senl"><b>¿Te han pasado un enlace? Pégalo aquí</b></label><input id="senl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#sala=…"></p>
@@ -297,7 +363,7 @@ dialog input[type=range]{border:0;background:none;padding:0;margin:0;height:32px
   <form id="sentra">
     <p id="sinvita" hidden></p>
     <label for="snom">Tu nombre, como quieres que lo vean</label><input id="snom" maxlength="24" autocomplete="given-name" form="sentra">
-    <p class="chico" style="margin:14px 0">Al entrar, das permiso para enseñar tu nombre, la canción que suena, su artista y su portada a quien tenga el enlace de la sala. Se cifra en tu dispositivo antes de enviarse. No se guarda un historial: solo lo último que has puesto. Se borra al dejar de compartir, al salir o al desconectar Spotify. Si no vuelves, lo borra tras dos días la próxima persona que abra la sala. Las canciones que sugieras llevan tu nombre y se quitan a los cinco días, o antes si sales.</p>
+    <p class="chico" style="margin:14px 0">Al entrar, das permiso para enseñar tu nombre, la canción que suena, su artista y su portada a quien tenga el enlace de la sala. Se cifra en tu dispositivo antes de enviarse. No se guarda un historial: solo lo último que has puesto. Se borra al dejar de compartir, al salir o al desconectar Spotify. Si no vuelves, lo borra tras dos días la próxima persona que abra la sala. Las canciones, reacciones y votos que mandes llevan tu nombre y se quitan a los cinco días, o antes si sales.</p>
     <p id="smal" role="alert" style="color:#a3231a" hidden></p>
     <div class="row"><button class="main" id="sgo">Entrar</button></div>
   </form>
@@ -324,8 +390,40 @@ dialog input[type=range]{border:0;background:none;padding:0;margin:0;height:32px
   <p class="t"><label for="ct">Transparencia</label></p><input type="range" id="ct" min="0" max="100">
   <p class="t" id="et">Etiqueta</p>
   <div class="chips" role="group" aria-labelledby="et" style="align-items:center"><button type="button" id="lport">De la portada</button><button type="button" id="lcol">De un color</button><input type="color" id="cl" aria-label="Color de la etiqueta"></div>
+  <div id="cuandod"><p class="t" id="qt">Cuándo usarlo</p><div class="chips" id="cuando" role="group" aria-labelledby="qt"><button type="button" data-q="siempre">Siempre</button><button type="button" data-q="album">Con este álbum</button><button type="button" data-q="artista">Con este artista</button></div><p class="chico" id="cuandot" style="margin:8px 0 0"></p></div>
   <p class="t" id="it">Ideas</p><div id="ideas" role="group" aria-labelledby="it"></div>
-  <div class="row fija"><button type="button" class="main" id="elisto">Listo</button><button type="button" id="ecancela">Cancelar</button></div>
+  <div class="row fija"><button type="button" class="main" id="elisto">Listo</button><button type="button" id="eguarda">Guardar en mis discos</button><button type="button" id="ecancela">Cancelar</button></div>
+</dialog>
+
+<dialog id="menu" aria-labelledby="mh">
+  <h2 id="mh" tabindex="-1" autofocus>Más</h2>
+  <button type="button" class="fila" id="mfoco"><svg viewBox="0 0 24 24"><path d="M12 3a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zm0 2a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15zm-1 3v5.400l3.900 2.300 1-1.700-2.900-1.700V8z"/></svg><span><b>Modo estudio</b><span>Reloj y tiempos de trabajo y descanso</span></span></button>
+  <button type="button" class="fila" id="malb"><svg viewBox="0 0 24 24"><path d="M3 4h2v16H3zm4 0h2v16H7zm5.100.5l2-.5 4.400 15.500-2 .5zM20 4h1.500v16H20z"/></svg><span><b>Mis álbumes</b><span>Pasa tus fundas y elige una</span></span></button>
+  <button type="button" class="fila" id="mmios"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 4.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zm0 2.500a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg><span><b>Mis discos</b><span>Tus diseños, y con qué música salen</span></span></button>
+  <button type="button" class="fila" id="mamb"><svg viewBox="0 0 24 24"><path d="M3 4h18v14H3zm2 2v7.500l4-4 4.500 4.500 2.500-2.500 3 3V6zm11 1.500a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400zM8 20h8v2H8z"/></svg><span><b>Ambiente</b><span>Madera, noche en la ciudad o lluvia</span></span></button>
+  <button type="button" class="fila" id="share"><svg viewBox="0 0 24 24"><path d="M12 2l5 5-1.500 1.500L13 6v9h-2V6L8.500 8.500 7 7zM5 10h4v2H7v8h10v-8h-2v-2h4v12H5z"/></svg><span><b>Invitar a amigos</b><span>El enlace para tener el mismo tocadiscos</span></span></button>
+  <button type="button" class="fila" id="mfuera"><svg viewBox="0 0 24 24"><path d="M4 3h9v2H6v14h7v2H4zm11.500 4.500L20 12l-4.500 4.500-1.400-1.400L16.200 13H9v-2h7.200l-2.100-2.100z"/></svg><span><b>Desconectar Spotify</b></span></button>
+  <p style="margin:12px 0 0"><button type="button" data-cierra>Cerrar</button></p>
+</dialog>
+
+<dialog id="mios" aria-labelledby="nh">
+  <h2 id="nh" tabindex="-1" autofocus>Mis discos</h2>
+  <ul id="lmios"></ul>
+  <p id="nmios">Aquí se guardan tus diseños. Puedes hacer que uno salga solo cuando suene un álbum o un artista.</p>
+  <div class="row fija"><button type="button" class="main" id="nuevo">Diseñar un disco</button><button type="button" data-cierra>Cerrar</button></div>
+</dialog>
+
+<dialog id="ambd" aria-labelledby="bh">
+  <h2 id="bh" tabindex="-1" autofocus>Ambiente</h2>
+  <div id="ambs" role="group" aria-labelledby="bh"><button type="button" data-a="color"><i></i>De la portada</button><button type="button" data-a="madera"><canvas width="330" height="220"></canvas>Madera</button><button type="button" data-a="noche"><canvas width="330" height="220"></canvas>Noche</button><button type="button" data-a="lluvia"><canvas width="330" height="220"></canvas>Lluvia</button></div>
+  <button type="button" data-cierra>Cerrar</button>
+</dialog>
+
+<dialog id="albd" aria-labelledby="ah">
+  <header><h2 id="ah" tabindex="-1" autofocus>Mis álbumes</h2><input id="abusca" class="texto" type="search" autocomplete="off" spellcheck="false" aria-label="Buscar en mis álbumes" placeholder="Buscar"></header>
+  <div id="cajon"></div>
+  <div id="aviso2" hidden><p id="atxt"></p><button type="button" class="main" id="aperm">Dar permiso</button></div>
+  <footer><div id="apie"><p id="atit"></p><p id="aart"></p></div><div class="row"><button type="button" class="main" id="apon">Poner este disco</button><button type="button" data-cierra>Cerrar</button></div></footer>
 </dialog>
 
 <div id="aviso" hidden><p id="avtxt" role="status"></p><button type="button" id="avver">Ver</button></div>
@@ -339,7 +437,7 @@ const mem = {
   del(k) { try { localStorage.removeItem("vinilo." + k) } catch {} },
 };
 
-const VERSION = 6;
+const VERSION = 7;
 /** Si en la web hay una versión más nueva, la carga. Así nadie se queda con una copia antigua. */
 let mirada = 0;
 async function alDia() {
@@ -360,7 +458,7 @@ const demo = [
   ["Órbita baja", "Las Horas Planas", "Periapsis", 251, svg(`<rect width="600" height="600" fill="#101a3a"/>${many(70, i => `<circle cx="${i * 173 % 600}" cy="${i * 311 % 600}" r="${1 + i % 3}" fill="#dfe6ff"/>`)}<g fill="none" stroke="#7d9bff" stroke-width="3">${many(6, i => `<ellipse cx="${300 + i * 16}" cy="320" rx="${90 + i * 36}" ry="${70 + i * 27}" transform="rotate(-24 300 320)"/>`)}</g><circle cx="272" cy="332" r="52" fill="#ff7a59"/><circle cx="508" cy="196" r="13" fill="#fff"/><text x="40" y="560" font-size="44" fill="#fff">Las Horas Planas</text>`)],
   ["Persiana a medias", "Nieves Coral", "Siesta", 176, svg(`<rect width="600" height="600" fill="#f2b8b0"/>${many(13, i => `<rect x="150" y="${70 + i * 31}" width="380" height="${20 - i}" fill="#7c2440"/>`)}<path d="M0 600V470Q120 380 230 470T470 450T600 480V600Z" fill="#2c6e63"/><text x="40" y="562" font-size="50" fill="#fdeee9">Nieves Coral</text>`)],
   ["Ruido blanco, cielo gris", "Cuarto Menguante", "Interferencia", 298, svg(`<rect width="600" height="600" fill="#17181a"/>${many(44, i => `<path d="M${30 + i * 12.5} ${300 - 210 * Math.abs(Math.sin(i * .37) * Math.cos(i * .11))}V${300 + 210 * Math.abs(Math.sin(i * .37) * Math.cos(i * .11))}" stroke="${i % 7 ? "#d8d6d0" : "#e3b341"}" stroke-width="5"/>`)}<text x="30" y="566" font-size="38" fill="#d8d6d0">Cuarto Menguante</text>`)],
-].map(([name, artist, album, s, img], i) => ({ id: "demo" + i, name, artist, album, dur: s * 1000, img, small: img }));
+].map(([name, artist, album, s, img], i) => ({ id: "demo" + i, name, artist, album, dur: s * 1000, img, small: img, al: "album" + i, ar: ["artista" + i] }));
 
 /* ---------- Estado ---------- */
 const S = { live: false, track: null, playing: false, pos: 0, at: 0, list: demo };
@@ -393,14 +491,18 @@ function palette(img) {
 function paintRoom(p) {
   // Fondo siempre claro u oscuro de verdad, para que el texto se lea con cualquier portada
   const fit = c => { c = mix(c, [128, 134, 138], .25); for (let i = 0; i < 30 && (p.bright ? lum(c) < .42 : lum(c) > .1); i++) c = mix(c, p.bright ? [255, 255, 255] : [0, 0, 0], .1); return c };
+  colores = p; accent = p.acc; if (amb !== "color") {
+    root.classList.add("night"); TINTE[amb].forEach((q, i) => body.style.setProperty("--c" + (i + 1), q)); $("tc").content = TINTE[amb][0];
+  } else {
   let [a, b, c] = p.cols.map(fit); c = mix(mix(a, b, .5), fit(p.acc), p.bright ? .6 : .4); // sin tonos turbios en el centro
   if (p.bright && lum(a) > .72) a = mix(a, [110, 116, 120], .3);
   root.classList.toggle("night", !p.bright);
-  body.style.setProperty("--c1", css(a)); body.style.setProperty("--c2", css(b)); body.style.setProperty("--c3", css(c));
-  accent = p.acc; root.style.setProperty("--accent", css(accent)); $("tc").content = css(a);
+  body.style.setProperty("--c1", css(a)); body.style.setProperty("--c2", css(b)); body.style.setProperty("--c3", css(c)); $("tc").content = css(a);
+  }
+  root.style.setProperty("--accent", css(accent));
   second = p.cols.find(q => Math.hypot(...q.map((v, i) => v - accent[i])) > 90) ?? mix(accent, [255, 255, 255], .5);
   let l = accent; while (lum(l) < .5) l = mix(l, [255, 255, 255], .12);
-  root.style.setProperty("--lab", css(l));
+  root.style.setProperty("--lab", css(l)); ambiente();
 }
 
 /* ---------- Tu disco: colores elegidos a mano ---------- */
@@ -414,10 +516,14 @@ function fondo({ a, b, e }) {
   return e === "liso" ? `linear-gradient(${a},${a})` : e === "mitades" ? `linear-gradient(90deg,${a} 50%,${b} 50%)` : e === "anillos" ? `radial-gradient(circle closest-side,${a} 56%,${b} 58% 64%,${a} 66% 75%,${b} 77% 84%,${a} 86%)`
     : e === "salpicado" ? `conic-gradient(${a} 0 9%,${b} 10% 13%,${a} 14% 31%,${b} 32% 38%,${a} 39% 58%,${b} 59% 61%,${a} 62% 79%,${b} 80% 85%,${a} 86%)` : `conic-gradient(${a},${b} 16%,${a} 34%,${b} 58%,${a} 80%,${b} 92%,${a})`;
 }
+/* Mis discos: diseños guardados. Los que tienen regla salen solos con su álbum o su artista */
+let estante = mem.get("estante", []).filter(x => disco(x)), salto = null;
+const regla = t => !t || salto === t.id ? null : estante.find(x => x.r?.k === "album" && x.r.id === t.al) ?? estante.find(x => x.r?.k === "artista" && t.ar?.includes(x.r.id)) ?? null;
+const act = () => { const x = $("estudio").open ? null : regla(S.track); return x ? { fin: "mio", mio: disco(x) } : { fin, mio } };
 /** Lo que ven los amigos de mi disco. El negro y el de la portada van como siempre. */
-const aspecto = () => fin === "mio" ? { a: mio.a, b: mio.b, e: mio.e } : fin === "humo" ? { a: "#b9bdbf", b: "#8d9396", e: "humo" } : undefined;
+const aspecto = () => aspectoDe(act()), aspectoDe = ({ fin, mio }) => fin === "mio" ? { a: mio.a, b: mio.b, e: mio.e } : fin === "humo" ? { a: "#b9bdbf", b: "#8d9396", e: "humo" } : undefined;
 function etiqueta() {
-  const l = fin === "mio" ? mio.l : null, st = root.style;
+  const { fin, mio } = act(), l = fin === "mio" ? mio.l : null, st = root.style;
   for (const [k, v] of [["--labm", l], ["--lab2", l], ["--lin", l && (lum(deHex(l)) > .3 ? "#1b2024" : "#fbfaf7")]]) v ? st.setProperty(k, v) : st.removeProperty(k);
 }
 
@@ -427,7 +533,7 @@ function press(seed) {
   const rnd = () => { h = Math.imul(h ^ h >>> 15, 2246822519) + 0x6d2b79f5 | 0; return ((h ^ h >>> 13) >>> 0) / 4294967296 };
   const g = $("wax").getContext("2d"), R = 500, T = Math.PI * 2;
   g.clearRect(0, 0, 1000, 1000); g.save(); g.translate(R, R); g.beginPath(); g.arc(0, 0, R, 0, T); g.clip();
-  const m = fin === "mio" ? mio : null, base = m ? deHex(m.a) : fin === "color" ? accent : [205, 208, 209], otro = m ? deHex(m.b) : second, black = fin === "negro" || !!m && lum(base) < .06 && m.t < .5, solido = m ? 1 - m.t * .78 : 1;
+  const { fin, mio } = act(), m = fin === "mio" ? mio : null, base = m ? deHex(m.a) : fin === "color" ? accent : [205, 208, 209], otro = m ? deHex(m.b) : second, black = fin === "negro" || !!m && lum(base) < .06 && m.t < .5, solido = m ? 1 - m.t * .78 : 1;
   g.fillStyle = m ? `rgb(${base.join(" ")}/${solido})` : black ? "#111314" : `rgb(${base.join(" ")}/${fin === "color" ? .74 : .66})`; g.fillRect(-R, -R, 1000, 1000);
   if (m?.e === "mitades") { // dos vertidos que se tocan en el centro
     g.save(); g.beginPath(); g.moveTo(0, -R); for (let y = -R; y <= R; y += 10) g.lineTo(Math.sin(y / 74) * 9 + Math.sin(y / 31) * 4, y); g.lineTo(R, R); g.lineTo(R, -R); g.closePath(); g.clip();
@@ -498,7 +604,7 @@ async function paint(t) {
     if (shown !== t.id) return;
     $("cover").src = t.img; $("cover").hidden = false;
   } else $("cover").hidden = true;
-  paintRoom(p); press(t.id);
+  paintRoom(p); etiqueta(); press(t.id);
 }
 function draw() {
   show(S.track);
@@ -527,17 +633,20 @@ const AUTH = "https://accounts.spotify.com", API = "https://api.spotify.com/v1";
 const SCOPES = "user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played";
 const here = location.origin + location.pathname;
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-async function login(id) {
+/** Los permisos de más (álbumes, listas) se piden solo a quien usa esa parte. */
+const tiene = l => { const s = (mem.get("llave", null)?.s ?? SCOPES).split(" "); return l.every(p => s.includes(p)) };
+async function login(id, extra = [], vuelve = null) {
   const v = b64(crypto.getRandomValues(new Uint8Array(48))), st = b64(crypto.getRandomValues(new Uint8Array(12)));
   const ch = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)));
-  mem.set("cliente", id); mem.set("pkce", { v, st });
-  location.assign(AUTH + "/authorize?" + new URLSearchParams({ client_id: id, response_type: "code", redirect_uri: here, scope: SCOPES, state: st, code_challenge_method: "S256", code_challenge: ch }));
+  mem.set("cliente", id); mem.set("pkce", { v, st, vuelve });
+  const scope = [...new Set([...SCOPES.split(" "), ...(mem.get("llave", null)?.s ?? "").split(" ").filter(Boolean), ...extra])].join(" ");
+  location.assign(AUTH + "/authorize?" + new URLSearchParams({ client_id: id, response_type: "code", redirect_uri: here, scope, state: st, code_challenge_method: "S256", code_challenge: ch }));
 }
 async function token(params) {
   const r = await fetch(AUTH + "/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: mem.get("cliente", ""), ...params }) });
   if (!r.ok) { const e = new Error("token"); e.gone = r.status === 400 || r.status === 401; throw e }
   const j = await r.json(), old = mem.get("llave", {});
-  const k = { a: j.access_token, r: j.refresh_token ?? old.r, until: Date.now() + (j.expires_in - 60) * 1000 };
+  const k = { a: j.access_token, r: j.refresh_token ?? old.r, s: j.scope || old.s, until: Date.now() + (j.expires_in - 60) * 1000 };
   mem.set("llave", k); return k;
 }
 let renewing = null;
@@ -558,7 +667,7 @@ async function api(path, method = "GET", data, again) {
 function track(i) {
   if (!i) return null;
   const im = i.album?.images ?? i.images ?? i.show?.images ?? [];
-  return { id: i.id ?? i.uri, uri: i.uri, name: i.name ?? "Sin título", artist: i.artists?.map(a => a.name).join(", ") || i.show?.publisher || i.show?.name || "", album: i.album?.name ?? i.show?.name ?? "", dur: i.duration_ms || 1, img: im[0]?.url, mid: (im[1] ?? im[0])?.url, small: im.at(-1)?.url, link: i.external_urls?.spotify };
+  return { id: i.id ?? i.uri, uri: i.uri, name: i.name ?? "Sin título", artist: i.artists?.map(a => a.name).join(", ") || i.show?.publisher || i.show?.name || "", album: i.album?.name ?? i.show?.name ?? "", dur: i.duration_ms || 1, img: im[0]?.url, mid: (im[1] ?? im[0])?.url, small: im.at(-1)?.url, link: i.external_urls?.spotify, al: i.album?.id, ar: (i.artists ?? []).map(a => a.id).filter(Boolean) };
 }
 let timer = 0, lastId = null, busy = false, again = false, expect = null;
 const later = ms => { clearTimeout(timer); timer = setTimeout(poll, ms) };
@@ -593,11 +702,11 @@ async function recent(empty) {
   } catch (e) { if (e.gone) throw e }
 }
 function start() {
-  S.live = true; lastId = null; $("connect").textContent = "Desconectar"; say("Conectando con Spotify"); poll().then(quien);
-  if (mem.get("invitacion", null)) setTimeout(abreSala, 900);
+  S.live = true; lastId = null; $("connect").hidden = true; say("Conectando con Spotify"); poll().then(quien);
+  if (mem.get("invitacion", null)) setTimeout(() => abreSala(), 900);
 }
 function bye(msg) {
-  clearTimeout(timer); callo(); mem.del("spot"); mem.del("llave"); S.live = false; $("connect").textContent = "Conectar Spotify";
+  clearTimeout(timer); callo(); mem.del("spot"); mem.del("llave"); S.live = false; albumes = null; $("connect").hidden = false;
   crate(demo); Object.assign(S, { track: demo[0], playing: true, pos: 48000, at: performance.now() });
   draw(); say(msg);
 }
@@ -713,7 +822,7 @@ function look() {
   for (const b of document.querySelectorAll("[data-fin]")) b.setAttribute("aria-pressed", b.dataset.fin === fin);
   $("rpm").setAttribute("aria-pressed", real); $("spin").style.setProperty("--turn", real ? "1.8s" : "6s");
 }
-for (const b of document.querySelectorAll("[data-fin]:not(#mio)")) b.onclick = () => { fin = b.dataset.fin; mem.set("acabado", fin); look(); if (S.track) press(S.track.id) };
+for (const b of document.querySelectorAll("[data-fin]:not(#mio)")) b.onclick = () => { fin = b.dataset.fin; salto = S.track?.id ?? null; mem.set("acabado", fin); look(); if (S.track) press(S.track.id) };
 $("rpm").onclick = () => { real = !real; mem.set("rpm", real); look() };
 
 /* ---------- Estudio: elegir los colores viendo cómo queda ---------- */
@@ -733,7 +842,23 @@ function mandos() {
   $("lport").setAttribute("aria-pressed", !mio.l); $("lcol").setAttribute("aria-pressed", !!mio.l);
   for (const b of $("dibujos").children) b.setAttribute("aria-pressed", b.dataset.e === mio.e);
 }
-$("mio").onclick = () => { antesDe = { fin, mio }; $("estudio").showModal(); cambia({}) };
+let cuando = "siempre", conRegla = null;
+function disena(d, vacio) {
+  antesDe = { fin, mio }; conRegla = vacio ? null : regla(S.track); const x = d ?? conRegla; if (x) mio = disco(x); cuando = conRegla?.r.k ?? "siempre";
+  $("cuandod").hidden = !S.track?.al; $("eguarda").textContent = "Guardar en mis discos"; $("estudio").showModal(); cambia({}); cual();
+}
+function cual() {
+  for (const b of $("cuando").children) { b.hidden = b.dataset.q === "artista" && !S.track?.ar?.length; b.setAttribute("aria-pressed", b.dataset.q === cuando) }
+  $("cuandot").textContent = cuando === "album" ? `Saldrá solo cuando suene «${S.track.album}».` : cuando === "artista" ? `Saldrá solo cuando suene ${S.track.artist.split(", ")[0]}.` : "";
+}
+$("cuando").onclick = e => { const q = e.target.dataset.q; if (q) { cuando = q; cual() } };
+const guardaEstante = () => { estante = estante.slice(-60); mem.set("estante", estante) };
+const TONOS = [[14, "rojo"], [40, "naranja"], [68, "amarillo"], [160, "verde"], [195, "turquesa"], [255, "azul"], [290, "morado"], [345, "rosa"], [361, "rojo"]];
+function tono(h) { const [r, g, b] = deHex(h).map(v => v / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, l = (M + m) / 2; if (l < .1) return "negro"; if (l > .93) return "blanco"; if (d < .1) return l > .75 ? "crema" : "gris"; const t = ((M === r ? (g - b) / d : M === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360; if (l > .82 && t > 20 && t < 60) return "crema"; if (l < .32 && t > 10 && t < 45) return "marrón"; return TONOS.find(x => t < x[0])[1] }
+const DIB = { liso: "Liso", marmol: "Mármol", humo: "Humo", salpicado: "Salpicado", mitades: "Mitades", anillos: "Anillos" }, bautiza = d => { const a = tono(d.a), b = tono(d.b); return `${DIB[d.e]} ${a}${d.e === "liso" || a === b ? "" : " y " + b}` };
+const nueva = r => ({ ...mio, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), r });
+$("mio").onclick = () => disena();
+$("eguarda").onclick = () => { estante.push(nueva(null)); guardaEstante(); $("eguarda").textContent = "Guardado"; setTimeout(() => $("eguarda").textContent = "Guardar en mis discos", 2000) };
 $("ca").oninput = e => cambia({ a: e.target.value }); $("cb").oninput = e => cambia({ b: e.target.value }); $("cl").oninput = e => cambia({ l: e.target.value }); $("ct").oninput = e => cambia({ t: e.target.value / 100 });
 $("dibujos").onclick = e => { const x = e.target.dataset.e; if (x) cambia({ e: x }) };
 $("lport").onclick = () => cambia({ l: null }); $("lcol").onclick = () => cambia({ l: mio.l ?? mio.b });
@@ -743,9 +868,158 @@ $("ideas").append(...IDEAS.map(([n, a, b, e, t]) => { const x = document.createE
   const tono = (h, s, l) => otroHex([0, 8, 4].map(n => { const k = (n + h / 30) % 12; return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))) }));
   x.onclick = () => { const h = Math.random() * 360, claro = Math.random() < .5, z = [60, 150, 180, 210][Math.random() * 4 | 0]; cambia({ a: tono(h, .8, claro ? .68 : .36), b: tono((h + z) % 360, .8, claro ? .32 : .75), e: DIBUJOS[1 + Math.random() * 5 | 0], t: Math.random() * .4 }) };
 }
-$("elisto").onclick = () => { mem.set("disco", mio); mem.set("acabado", fin); antesDe = null; $("estudio").close(); look(); cuenta() };
+$("elisto").onclick = () => {
+  salto = null;
+  if (cuando === "siempre") { if (conRegla) { conRegla.r = null; guardaEstante() } mem.set("disco", mio); mem.set("acabado", fin) }
+  else { const t = S.track, rg = cuando === "album" ? { k: "album", id: t.al, n: t.album } : { k: "artista", id: t.ar[0], n: t.artist.split(", ")[0] }; estante = estante.filter(x => !(x.r?.k === rg.k && x.r.id === rg.id)); estante.push(nueva(rg)); guardaEstante(); ({ fin, mio } = antesDe) }
+  antesDe = null; $("estudio").close(); look(); if (S.track) press(S.track.id); cuenta();
+};
+function pintaMios() {
+  $("nmios").hidden = estante.length > 0;
+  $("lmios").replaceChildren(...[...estante].reverse().map(x => el("li", "amigo", mini({ v: x }, false), el("div", "", el("p", "s", bautiza(x)), el("p", "n", x.r ? `Sale con ${x.r.k === "album" ? `«${x.r.n}»` : x.r.n}` : "Sin música fija"), el("div", "rx",
+    btn("Poner", "Poner " + bautiza(x), () => { mio = disco(x); fin = "mio"; salto = S.track?.id ?? null; mem.set("disco", mio); mem.set("acabado", fin); $("mios").close(); look(); if (S.track) press(S.track.id); cuenta() }),
+    x.r ? btn("Soltar", "Que no salga solo", () => { x.r = null; guardaEstante(); pintaMios(); look(); if (S.track) press(S.track.id) }) : null, btn("Borrar", "Borrar " + bautiza(x), () => { estante = estante.filter(y => y !== x); guardaEstante(); pintaMios(); look(); if (S.track) press(S.track.id) }))))));
+}
+$("nuevo").onclick = () => { $("mios").close(); disena(null, true) };
 $("ecancela").onclick = () => $("estudio").close();
 $("estudio").addEventListener("close", () => { if (!antesDe) return; ({ fin, mio } = antesDe); antesDe = null; look(); if (S.track) press(S.track.id) });
+
+/* ---------- Menú ---------- */
+for (const b of document.querySelectorAll("[data-cierra]")) b.onclick = () => b.closest("dialog").close();
+$("mas").onclick = () => { $("mfuera").hidden = !S.live; $("menu").showModal() };
+$("mfoco").onclick = () => { $("menu").close(); foco(true) }; $("malb").onclick = () => { $("menu").close(); abreAlbumes() };
+$("mmios").onclick = () => { $("menu").close(); pintaMios(); $("mios").showModal() }; $("mamb").onclick = () => { $("menu").close(); abreAmbientes() };
+$("mfuera").onclick = () => { $("menu").close(); $("connect").onclick() };
+
+/* ---------- Ambientes: se pintan en un lienzo detrás de todo ---------- */
+const azar = n => () => { n = Math.imul(n ^ n >>> 15, 2246822519) + 0x6d2b79f5 | 0; return ((n ^ n >>> 13) >>> 0) / 4294967296 }, lienzo = (w, h) => Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) }), TAU = Math.PI * 2;
+const viva = c => { c = c.map(Number); for (let i = 0; i < 20 && lum(c) < .32; i++) c = mix(c, [255, 235, 215], .12); return c };
+const luces = () => [viva(accent), viva(second), [255, 190, 110], [255, 214, 150], [130, 175, 255]];
+/** Sombra de abajo y de arriba, para que el texto se lea siempre. */
+function sombra(g, w, h) { const a = g.createLinearGradient(0, h * .55, 0, h); a.addColorStop(0, "rgb(8 8 14/0)"); a.addColorStop(1, "rgb(8 8 14/.72)"); g.fillStyle = a; g.fillRect(0, 0, w, h); const b = g.createLinearGradient(0, 0, 0, h * .16); b.addColorStop(0, "rgb(8 8 14/.5)"); b.addColorStop(1, "rgb(8 8 14/0)"); g.fillStyle = b; g.fillRect(0, 0, w, h) }
+/** Una ciudad de noche, desenfocada: se pinta pequeña y se estira. */
+function ciudad(w, h, k, cielo) {
+  const c = lienzo(w / k, h / k), g = c.getContext("2d"), W = c.width, H = c.height, z = azar(77), a = g.createLinearGradient(0, 0, 0, H); cielo.forEach((q, i) => a.addColorStop(i / (cielo.length - 1), q)); g.fillStyle = a; g.fillRect(0, 0, W, H);
+  for (const [alto, col, l] of [[.42, "rgb(34 36 66/.8)", .3], [.3, "rgb(16 17 34/.94)", .5]]) for (let x = -2; x < W;) {
+    const an = W * (.035 + z() * .07) + 2, al = H * (alto * (.55 + z() * .8)), y = H * .82 - al; g.fillStyle = col; g.fillRect(x, y, an, H);
+    for (let i = 0; i < an * al * .05 * l; i++) { const q = luces()[2 + z() * 3 | 0]; g.fillStyle = `rgb(${q.join(" ")}/${.35 + z() * .5})`; g.fillRect(x + 1 + z() * (an - 2), y + 1 + z() * al * 1.1, 1, 1) } x += an + z() * 2;
+  }
+  return c;
+}
+const bola = (g, x, y, r, c, a) => { g.fillStyle = `rgb(${c.join(" ")}/${a})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = `rgb(${c.join(" ")}/${Math.min(1, a * 1.3)})`; g.lineWidth = Math.max(1, r * .06); g.stroke() };
+const AMB = {
+  madera(g, w, h) {
+    const z = azar(11), n = h > 500 ? 6 : 4, ph = h / n, e = Math.max(.35, ph / 150);
+    for (let i = 0; i < n; i++) {
+      const y = i * ph, l = 17 + z() * 6, t = 20 + z() * 7; g.fillStyle = `hsl(${t} ${42 + z() * 8}% ${l}%)`; g.save(); g.beginPath(); g.rect(0, y, w, ph); g.clip(); g.fillRect(0, y, w, ph);
+      const nx = z() * w, ny = y + ph * (.25 + z() * .5), nr = ph * (.1 + z() * .1), f1 = z() * 9, f2 = z() * 9, hay = z() < .7;
+      for (let k = -4; k < 62; k++) { // la veta rodea el nudo
+        const y0 = y + ph * k / 58, osc = z() < .72; g.strokeStyle = osc ? `rgb(20 9 3/${.08 + z() ** 2 * .42})` : `rgb(214 150 96/${.04 + z() * .1})`; g.lineWidth = (.5 + z() * 1.9) * e; g.beginPath();
+        for (let x = -10; x <= w + 14; x += 14) { let q = y0 + (Math.sin(x / (240 * e) + f1 + k * .05) * 7 + Math.sin(x / (83 * e) + f2 + k * .09) * 2.4) * e; if (hay) { const d = (q - ny) / nr, u = (x - nx) / (nr * 3.2); q += (d < 0 ? -1 : 1) * nr * .95 * Math.exp(-u * u - Math.abs(d) * .55) } g.lineTo(x, q) } g.stroke();
+      }
+      if (hay) for (let k = 5; k > 0; k--) { g.strokeStyle = `rgb(14 6 2/${.25 + z() * .3})`; g.fillStyle = "rgb(18 8 3/.35)"; g.lineWidth = 1.6 * e; g.beginPath(); g.ellipse(nx, ny, nr * k * .26, nr * k * .15, 0, 0, TAU); g.fill(); g.stroke() }
+      const jx = w * (.15 + z() * .7); g.fillStyle = "rgb(0 0 0/.55)"; g.fillRect(jx, y, 2 * e, ph); g.fillStyle = "rgb(255 210 160/.1)"; g.fillRect(jx + 2 * e, y, 1.5 * e, ph);
+      g.fillStyle = "rgb(0 0 0/.6)"; g.fillRect(0, y + ph - 3 * e, w, 3 * e); g.fillStyle = "rgb(255 210 160/.12)"; g.fillRect(0, y, w, 1.5 * e); g.restore();
+    }
+    const a = g.createRadialGradient(w * .2, -h * .05, 0, w * .2, -h * .05, Math.max(w, h) * .95); a.addColorStop(0, "rgb(255 206 140/.5)"); a.addColorStop(.45, "rgb(255 180 110/.12)"); a.addColorStop(1, "rgb(0 0 0/.45)"); g.fillStyle = a; g.fillRect(0, 0, w, h); sombra(g, w, h);
+  },
+  noche(g, w, h) {
+    const z = azar(5), bg = lienzo(w, h), b = bg.getContext("2d"), e = Math.min(w, h) / 800; b.imageSmoothingQuality = "high"; b.drawImage(ciudad(w, h, 7 * Math.max(.4, e), ["#070b22", "#141a44", "#3a2857", "#6b3b58", "#1a1226"]), 0, 0, w, h); sombra(b, w, h);
+    const c = luces(), l = Array.from({ length: 54 }, () => ({ x: z() * w, y: h * (.42 + z() ** 1.4 * .5), r: (9 + z() ** 2 * 46) * e, c: c[z() * c.length | 0], a: .07 + z() * .24, f: z() * 9, v: .25 + z() * .9 }));
+    return t => { g.drawImage(bg, 0, 0); g.globalCompositeOperation = "lighter"; for (const q of l) bola(g, q.x + Math.sin(t / 9000 + q.f) * 5 * e, q.y, q.r, q.c, q.a * (.72 + .28 * Math.sin(t / 1000 * q.v + q.f))); g.globalCompositeOperation = "source-over" };
+  },
+  lluvia(g, w, h) {
+    const z = azar(23), e = Math.min(w, h) / 800, bg = lienzo(w, h), b = bg.getContext("2d"), p = lienzo(w / 16, h / 16), pg = p.getContext("2d"), c = luces();
+    pg.drawImage(ciudad(w, h, 16, ["#10182c", "#1d2a44", "#39425c", "#4b4a5c", "#161a26"]), 0, 0, p.width, p.height); for (let i = 0; i < 40; i++) { pg.fillStyle = `rgb(${c[z() * c.length | 0].join(" ")}/${.14 + z() * .4})`; pg.beginPath(); pg.arc(z() * p.width, p.height * (.35 + z() * .5), (1 + z() * 2.8) * Math.max(.5, e), 0, TAU); pg.fill() }
+    b.imageSmoothingQuality = "high"; b.drawImage(p, 0, 0, w, h); sombra(b, w, h);
+    const vid = lienzo(w, h), v = vid.getContext("2d");
+    const gota = (q, x, y, r, alto = 1) => { // cada gota enseña la ciudad del revés, como una lente
+      q.save(); q.beginPath(); q.ellipse(x, y, r, r * alto * 1.12, 0, 0, TAU); q.clip(); q.translate(x, y); q.scale(1, -1); const s = r * 11, X = Math.min(Math.max(0, x - s), w - 2 * s), Y = Math.min(Math.max(0, y - s * 1.6), h - 2 * s); if (r > 2.2 && 2 * s < w && 2 * s < h) q.drawImage(p, X / 16, Y / 16, s / 8, s / 8, -r, -r * alto * 1.15, 2 * r, 2.3 * r * alto); else { q.fillStyle = "rgb(190 205 230/.34)"; q.fillRect(-r, -2 * r, 2 * r, 4 * r) } q.restore();
+      const a = q.createLinearGradient(0, y - r * alto, 0, y + r * alto); a.addColorStop(0, "rgb(4 7 14/.5)"); a.addColorStop(.45, "rgb(4 7 14/0)"); a.addColorStop(1, "rgb(255 255 255/.34)"); q.fillStyle = a; q.beginPath(); q.ellipse(x, y, r, r * alto * 1.12, 0, 0, TAU); q.fill();
+      if (r > 2.5) { q.fillStyle = "rgb(255 255 255/.7)"; q.beginPath(); q.ellipse(x - r * .3, y - r * alto * .48, r * .2, r * .12, -.5, 0, TAU); q.fill() }
+    };
+    const chispa = n => { for (let i = 0; i < n; i++) gota(v, z() * w, z() * h, (.7 + z() ** 5 * 7.5) * Math.max(.6, e)) }; chispa(w * h / (900 * Math.max(.5, e * e)));
+    const corre = () => ({ x: z() * w, y: -20 - z() * h * .5, r: (4 + z() * 5) * Math.max(.6, e), v: 0, q: z() * 60 }), l = Array.from({ length: Math.round(8 + w / 160) }, () => ({ ...corre(), y: z() * h })); let ult = 0, seca = 0;
+    return t => {
+      const dt = Math.min(3, (t - ult) / 33 || 1); ult = t; chispa(Math.random() < .55 * dt ? 2 : 0); if (t - seca > 3000) { seca = t; v.globalCompositeOperation = "destination-out"; v.fillStyle = "rgb(0 0 0/.08)"; v.fillRect(0, 0, w, h); v.globalCompositeOperation = "source-over" } g.drawImage(bg, 0, 0); // las viejas se secan
+      for (const d of l) { // las grandes bajan a tirones, limpian el cristal y dejan gotitas
+        d.q -= dt; if (d.q < 0) { d.v = d.v > .4 ? z() * .25 : 2 + z() * 7; d.q = d.v > .4 ? 12 + z() * 45 : 10 + z() * 50 } const y0 = d.y; d.y += d.v * dt * Math.max(.6, e); d.x += Math.sin(d.y / 23 + d.r) * .25 * (d.v > .4);
+        if (d.v > .4) { v.globalCompositeOperation = "destination-out"; v.lineCap = "round"; v.lineWidth = d.r * 1.9; v.strokeStyle = "#000"; v.beginPath(); v.moveTo(d.x, y0 - d.r); v.lineTo(d.x, d.y); v.stroke(); v.globalCompositeOperation = "source-over"; if (z() < .16 * dt) gota(v, d.x + (z() - .5) * d.r, d.y - d.r * 2.6, d.r * (.16 + z() * .22)) }
+        if (d.y > h + 30) Object.assign(d, corre());
+      }
+      g.drawImage(vid, 0, 0); for (const d of l) gota(g, d.x, d.y, d.r, d.v > .4 ? 1.3 : 1.05);
+    };
+  },
+};
+const TINTE = { madera: ["#2b1a10", "#1d110a", "#38220f"], noche: ["#10142e", "#1c1430", "#2a1d3a"], lluvia: ["#151c2c", "#10151f", "#252c3c"] };
+let amb = mem.get("ambiente", "color"), cuadro = null, animo = 0, ultimoC = 0; if (!TINTE[amb]) amb = "color";
+function ambiente() {
+  cancelAnimationFrame(animo); cuadro = null; const c = $("fondo"), si = amb !== "color"; c.hidden = !si; body.classList.toggle("amb", si); body.classList.toggle("vivo", amb === "noche" || amb === "lluvia"); if (!si) { c.width = c.height = 1; c.dataset.hecho = ""; return }
+  const k = Math.min(devicePixelRatio || 1, amb === "madera" ? 2 : 1.25), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k), hecho = amb + w + "x" + h; if (amb === "madera" && c.dataset.hecho === hecho) return; c.dataset.hecho = hecho; c.width = w; c.height = h; cuadro = AMB[amb](c.getContext("2d"), w, h) ?? null; cuadro?.(0); mueve();
+}
+/** Las luces van a 15 imágenes por segundo y la lluvia a 30, y se paran si no se ven o si se pide menos movimiento. */
+function mueve() { cancelAnimationFrame(animo); if (!cuadro || document.hidden || matchMedia("(prefers-reduced-motion:reduce)").matches) return; const f = cuadro, paso = amb === "noche" ? 62 : 30; const v = t => { if (f !== cuadro || document.hidden) return; if (t - ultimoC >= paso) { ultimoC = t; f(t) } animo = requestAnimationFrame(v) }; animo = requestAnimationFrame(v) }
+document.addEventListener("visibilitychange", mueve); let tam = 0; addEventListener("resize", () => { clearTimeout(tam); tam = setTimeout(() => { if (amb !== "color") ambiente() }, 250) });
+let colores = null;
+function abreAmbientes() {
+  for (const b of $("ambs").children) { const c = b.querySelector("canvas"), a = b.dataset.a; b.setAttribute("aria-pressed", a === amb); if (c) AMB[a](c.getContext("2d"), c.width, c.height)?.(0); else if (colores) { const f = b.firstElementChild.style; f.setProperty("--p1", css(colores.cols[0].map(Math.round))); f.setProperty("--p2", css(colores.cols[1].map(Math.round))) } }
+  $("ambd").showModal();
+}
+$("ambs").onclick = e => { const b = e.target.closest("button"); if (!b) return; amb = b.dataset.a; mem.set("ambiente", amb); for (const x of $("ambs").children) x.setAttribute("aria-pressed", x === b); if (colores) paintRoom(colores) };
+
+/* ---------- Modo estudio: reloj y tiempos ---------- */
+const F = { tr: 25, de: 5, son: false, fase: "tr", fin: 0, queda: 25 * 6e4, n: 1, ...mem.get("foco", {}) }; let sonido = null;
+const guardaF = () => mem.set("foco", F), dura = f => F[f] * 6e4;
+function foco(on) {
+  body.classList.toggle("foco", on); if (on) { if (F.fin && F.fin < Date.now() - 12e4) { F.fase = F.fase === "tr" ? "de" : "tr"; F.fin = 0; F.queda = dura(F.fase) } awake(); if (!framed) root.requestFullscreen?.().catch(() => {}); pintaF() }
+  else { if (F.fin) { F.queda = Math.max(1000, F.fin - Date.now()); F.fin = 0; guardaF() } body.classList.remove("pausa"); lock?.release?.().catch(() => {}); lock = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
+}
+function pasa(solo) {
+  if (F.fase === "de") F.n++; F.fase = F.fase === "tr" ? "de" : "tr"; F.queda = dura(F.fase); F.fin = F.fin ? Date.now() + F.queda : 0; guardaF(); pintaF();
+  if (solo) { body.classList.remove("cambio"); body.offsetWidth; body.classList.add("cambio"); setTimeout(() => body.classList.remove("cambio"), 4500); if (F.son) suena() }
+}
+function pintaF() {
+  if (!body.classList.contains("foco")) return; if (F.fin && Date.now() >= F.fin) return pasa(true);
+  const q = F.fin ? F.fin - Date.now() : F.queda, s = Math.ceil(q / 1000), d = new Date(); $("rhora").textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; $("rque").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const f = F.fase === "tr" ? `Trabajo ${F.n}` : "Descanso"; if ($("rfase").textContent !== f) $("rfase").textContent = f; $("arco").style.strokeDashoffset = 100 * (1 - Math.min(1, q / dura(F.fase))); body.classList.toggle("pausa", F.fase === "de");
+  $("rgo").textContent = F.fin ? "Pausar" : q < dura(F.fase) ? "Seguir" : "Empezar"; $("pasos").hidden = !!F.fin; $("ptr").textContent = F.tr + " min"; $("pde").textContent = F.de + " min"; $("rson").textContent = F.son ? "Sonido: sí" : "Sonido: no"; $("rson").setAttribute("aria-pressed", F.son); $("rcan").textContent = S.track ? `${S.track.name} · ${S.track.artist}` : "";
+}
+/** Tres notas suaves. «ambient» pide al iPad que suenen sin cortar la música. */
+function suena() { try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; sonido ??= new (window.AudioContext ?? window.webkitAudioContext)(); sonido.resume?.(); const t = sonido.currentTime + .05; [523.25, 659.25, 783.99].forEach((f, i) => { const o = sonido.createOscillator(), v = sonido.createGain(); o.frequency.value = f; v.gain.setValueAtTime(0, t + i * .28); v.gain.linearRampToValueAtTime(.16, t + i * .28 + .03); v.gain.exponentialRampToValueAtTime(.0001, t + i * .28 + 1.1); o.connect(v).connect(sonido.destination); o.start(t + i * .28); o.stop(t + i * .28 + 1.2) }) } catch {} }
+$("rgo").onclick = () => { if (F.fin) { F.queda = Math.max(1000, F.fin - Date.now()); F.fin = 0 } else F.fin = Date.now() + F.queda; guardaF(); pintaF() };
+$("rsalta").onclick = () => pasa(false); $("rsale").onclick = () => foco(false); $("rson").onclick = () => { F.son = !F.son; guardaF(); if (F.son) suena(); pintaF() };
+$("pasos").onclick = e => { const { c, d } = e.target.dataset; if (!c) return; const lleno = F.queda === dura(F.fase); F[c] = Math.min(c === "tr" ? 120 : 60, Math.max(c === "tr" ? 5 : 1, F[c] + Number(d))); if (c === F.fase && lleno || F.queda > dura(F.fase)) F.queda = dura(F.fase); guardaF(); pintaF() };
+setInterval(pintaF, 500);
+
+/* ---------- Mis álbumes ---------- */
+let albumes = null, vistos = [], alC = 0, cargaA = 0; const PALB = ["user-library-read"];
+function abreAlbumes() {
+  if (!S.live && !framed) return cartel("Conecta tu Spotify para ver tus álbumes");
+  const ok = framed || tiene(PALB), nota = (t, b) => { $("atxt").textContent = t; $("aperm").hidden = !b; $("aviso2").hidden = false; $("cajon").hidden = $("apie").hidden = $("apon").hidden = $("abusca").hidden = true };
+  if (!$("albd").open) $("albd").showModal(); if (!ok) return nota("Para enseñarte tus álbumes hace falta un permiso más. Spotify te lo pide ahora y vuelves aquí. Solo sirve para leerlos.", true);
+  $("aviso2").hidden = true; $("cajon").hidden = $("apie").hidden = $("apon").hidden = $("abusca").hidden = false; $("abusca").value = "";
+  if (framed) albumes = demo.map(d => ({ n: d.album, a: d.artist, g: d.img, d })); if (albumes) return filtra(); $("cajon").replaceChildren(); $("atit").textContent = "Buscando tus álbumes"; $("aart").textContent = "";
+  const v = ++cargaA; (async () => {
+    const l = []; try { for (let o = 0; o < 1000; o += 50) { const r = await api(`/me/albums?limit=50&offset=${o}`); if (v !== cargaA) return; for (const x of r?.items ?? []) if (x.album) l.push({ n: x.album.name, a: (x.album.artists ?? []).map(y => y.name).join(", "), g: (x.album.images?.[1] ?? x.album.images?.[0])?.url, u: x.album.uri }); albumes = l; if (!$("abusca").value) filtra(o > 0); if (!r?.next) break } if (!l.length) nota("Aún no tienes álbumes guardados en Spotify. Guarda alguno y aparecerá aquí.") }
+    catch (e) { if (!l.length) { albumes = null; nota(e.status === 403 ? "Spotify no ha dado permiso para leer tus álbumes." : "No he podido leer tus álbumes. Cierra y prueba otra vez.", e.status === 403) } }
+  })();
+}
+function filtra(sigue) {
+  const q = $("abusca").value.trim().toLowerCase(), l = q ? albumes.filter(x => (x.n + " " + x.a).toLowerCase().includes(q)) : albumes, de = sigue ? vistos.length : 0, caja = $("cajon"); vistos = [...l];
+  const n = vistos.slice(de).map((x, i) => { const b = el("button"); b.type = "button"; b.setAttribute("aria-label", `${x.n}, de ${x.a}`); const m = segura(x.g); if (m) { const y = el("img"); y.alt = ""; y.loading = "lazy"; y.decoding = "async"; y.src = m; b.append(y) } else b.append(el("span", "", x.n)); b.onclick = () => { const k = de + i; k === alC ? ponAlbum() : caja.scrollTo({ left: k * paso(), behavior: "smooth" }) }; return b });
+  if (sigue) caja.append(...n); else { caja.replaceChildren(...n); caja.scrollLeft = 0; alC = 0 } gira();
+}
+const paso = () => $("cajon").firstElementChild?.offsetWidth || 1;
+/** La del centro mira de frente; las demás se ladean como en una caja de discos. */
+function gira() {
+  const p = $("cajon").scrollLeft / paso(), h = $("cajon").children; alC = Math.max(0, Math.min(h.length - 1, Math.round(p)));
+  for (let i = Math.max(0, alC - 9); i < Math.min(h.length, alC + 10); i++) { const d = i - p, q = Math.max(-1, Math.min(1, d)), b = h[i]; b.style.zIndex = 100 - Math.round(Math.abs(d) * 4); b.firstElementChild.style.transform = `perspective(1100px) translateX(${q * 34}%) translateZ(${-Math.abs(q) * 170}px) rotateY(${-q * 52}deg)` }
+  const x = vistos[alC]; $("atit").textContent = x?.n ?? "Ninguno coincide"; $("aart").textContent = x ? `${x.a} · ${alC + 1} de ${vistos.length}` : ""; $("apon").hidden = !x;
+}
+let girando = 0; $("cajon").addEventListener("scroll", () => { cancelAnimationFrame(girando); girando = requestAnimationFrame(gira) }, { passive: true });
+function ponAlbum() { const x = vistos[alC]; if (!x) return; $("albd").close(); if (framed) return put(x.d); expect = { id: S.track?.id, until: performance.now() + 4000 }; order("/me/player/play", "PUT", { context_uri: x.u }) }
+$("apon").onclick = ponAlbum; $("abusca").oninput = () => { if (albumes) filtra() }; $("aperm").onclick = () => login(mem.get("cliente", ""), PALB, "albumes");
+$("cajon").addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); $("cajon").scrollTo({ left: (alC + d) * paso(), behavior: "smooth" }) } });
 
 let lock = null;
 const awake = async () => { try { lock = await navigator.wakeLock?.request("screen") } catch {} };
@@ -757,14 +1031,14 @@ function solo(on) {
 $("solo").onclick = e => { e.stopPropagation(); solo(true) };
 // En «solo vinilo», un toque fuera del disco y de la funda devuelve los mandos
 $("app").addEventListener("click", e => { if (body.classList.contains("solo") && !e.target.closest("#sleeve,#disc,#solo,#grip")) solo(false) });
-document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) body.classList.remove("solo") });
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) { body.classList.remove("solo"); if (body.classList.contains("foco")) foco(false) } });
 addEventListener("keydown", e => {
   if (document.querySelector("dialog[open]") || e.target.matches("input") || e.metaKey || e.ctrlKey) return;
   if (e.key === " " && !e.target.closest("button,a")) { e.preventDefault(); toggle() }
   else if (e.key === "ArrowRight") swap(1); else if (e.key === "ArrowLeft") swap(-1);
-  else if (e.key === "f") solo(!body.classList.contains("solo")); else if (e.key === "Escape") solo(false);
+  else if (e.key === "f") solo(!body.classList.contains("solo")); else if (e.key === "Escape") { solo(false); if (body.classList.contains("foco")) foco(false) }
 });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { alDia(); if (S.live) poll(); if (body.classList.contains("solo")) awake() } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { alDia(); if (S.live) poll(); if (body.classList.contains("solo") || body.classList.contains("foco")) awake() } });
 
 /** La dirección de la página. Guarda también la invitación pendiente, para que siga ahí al añadirla a la pantalla de inicio. */
 const direccion = () => { const i = mem.get("invitacion", null); history.replaceState(null, "", i ? invite().split("#")[0] + "#sala=" + i.u.slice(8) + "~" + i.s : invite()) };
@@ -773,7 +1047,7 @@ const direccion = () => { const i = mem.get("invitacion", null); history.replace
    Cada persona escribe en una base de datos de Firebase lo que suena en su tocadiscos, y las demás lo reciben al momento.
    El enlace lleva un secreto. De él salen el nombre de la sala y la clave de cifrado (AES-GCM), así que ni Google ni nadie
    sin el enlace puede leer qué se escucha. Va detrás de «#», que los navegadores no envían al servidor. */
-const SALA = { id: null, clave: null, flujo: null, gente: new Map(), crudo: {}, buzon: null, flujoB: null, sug: new Map(), avisadas: new Set(), desfase: 0, ultimo: null, espera: 0, mal: "" };
+const SALA = { id: null, clave: null, flujo: null, gente: new Map(), crudo: {}, buzon: null, flujoB: null, todo: new Map(), sug: new Map(), dia: new Map(), rx: new Map(), votos: new Map(), avisadas: new Set(), desfase: 0, ultimo: null, espera: 0, mal: "" };
 const sala = () => mem.get("sala", null), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 const deB64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 const resumen = t => crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
@@ -836,22 +1110,34 @@ function escucha() {
 document.addEventListener("visibilitychange", () => { if (!document.hidden && SALA.clave && (SALA.flujo?.readyState !== 1 || SALA.flujoB?.readyState !== 1)) escucha() });
 /** Las sugerencias: cada una es una ficha cifrada con quién la manda, para quién es y la canción. */
 function escuchaB() {
-  SALA.flujoB?.close(); const f = SALA.flujoB = new EventSource(rutaB()); let crudo = {}, vez = 0;
+  SALA.flujoB?.close(); const f = SALA.flujoB = new EventSource(rutaB()), leidas = new Map(); let crudo = {}, vez = 0;
   const llega = async (e, parche) => {
     if (SALA.flujoB !== f) return; const { path, data } = JSON.parse(e.data) ?? {}, k = path.split("/").filter(Boolean), v = ++vez;
     if (!k.length) crudo = { ...(parche ? crudo : {}), ...data }; else if (k.length > 1) crudo[k[0]] = { ...crudo[k[0]], [k[1]]: data }; else if (data) crudo[k[0]] = parche ? { ...crudo[k[0]], ...data } : data; else delete crudo[k[0]];
     const m = new Map();
     for (const [id, x] of Object.entries(crudo)) {
       if (!x?.c) continue; if (Date.now() + SALA.desfase - x.t > 5 * 864e5) { fetch(rutaB(id), { method: "DELETE" }).catch(() => {}); continue }
-      try { const o = await descifra(x.c); if (typeof o.s === "string" && cancion(o.u)) m.set(id, { ...o, id, t: x.t }) } catch {}
+      try { let o = leidas.get(x.c); if (!o) leidas.set(x.c, o = await descifra(x.c)); m.set(id, { ...o, id, t: x.t }) } catch {}
     }
-    if (v === vez && SALA.flujoB === f) { SALA.sug = m; avisa(); pintaSala() }
+    if (v === vez && SALA.flujoB === f) { SALA.todo = m; reparte(); avisa(); pintaSala(); guardaSola() }
   };
   f.addEventListener("put", e => llega(e, false)); f.addEventListener("patch", e => llega(e, true));
   f.onerror = () => { if (f.readyState === 2 && SALA.flujoB === f) setTimeout(() => { if (SALA.flujoB === f && !document.hidden) escuchaB() }, 6000) };
 }
-/** Retira lo que he sugerido, al salir de la sala o al desconectar Spotify. */
-function retira() { if (SALA.clave) for (const f of SALA.sug.values()) if (f.de === SALA.yo) fetch(rutaB(f.id), { method: "DELETE", keepalive: true }).catch(() => {}) }
+/** Separa las fichas: sugerencias, canción del día, reacciones y votos. Lo que no cuadra se ignora. */
+const RX = ["❤️", "🔥", "👏"];
+function reparte() {
+  const { sug, dia, rx, votos } = SALA; for (const m of [sug, dia, rx, votos]) m.clear();
+  for (const [id, f] of SALA.todo) {
+    const vale = c => typeof c?.s === "string" && (framed || cancion(c.u));
+    if (!f.k && vale(f)) sug.set(id, f); else if (f.k === "dia" && vale(f.c)) { const q = f.de + f.dia, y = dia.get(q); if (!y || y.t < f.t) dia.set(q, f) } else if (f.k === "rx" && RX.includes(f.r)) rx.set(f.de + "|" + f.a, f); else if (f.k === "voto") votos.set(f.de + f.dia, f);
+  }
+}
+const pon = (id, o) => { SALA.todo.set(id, { ...o, id, t: Date.now() + SALA.desfase }); reparte() }, fuera = id => { SALA.todo.delete(id); reparte() };
+/** Un nombre fijo por persona y cosa: así cada uno tiene una sola reacción, un voto y una canción al día. */
+const idDe = async t => hex(await resumen(`${t}:${SALA.yo}:${sala()?.s ?? ""}`)).slice(0, 16);
+/** Retira lo que he mandado, al salir de la sala o al desconectar Spotify. */
+function retira() { if (SALA.clave) for (const f of SALA.todo.values()) if (f.de === SALA.yo) fetch(rutaB(f.id), { method: "DELETE", keepalive: true }).catch(() => {}) }
 
 /* Lo que se ve */
 const hace = ms => { const m = Math.round(ms / 60000); return m < 2 ? "hace un momento" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : m < 2880 ? "ayer" : "hace días" };
@@ -865,7 +1151,7 @@ function mini(f, va) { const m = el("span", "mini" + (va ? " va" : "")), g = seg
 const orden = () => [...SALA.gente.entries()].map(([id, f]) => ({ id, f, c: como(f) })).sort((a, b) => b.c.va - a.c.va || b.f.t - a.f.t);
 let firma = "";
 function pintaSala() {
-  const l = orden(), van = l.filter(x => x.c.va), dentro = framed || !!sala(), sig = JSON.stringify([l.map(x => [x.id, x.f.n, x.f.s, x.c.va, x.f.v]), dentro, S.live]);
+  const l = orden(), van = l.filter(x => x.c.va), dentro = framed || !!sala(), sig = JSON.stringify([l.map(x => [x.id, x.f.n, x.f.s, x.c.va, x.f.v, deObj(x.id + "|" + x.f.u).map(y => y.de + y.r)]), dentro, S.live]);
   if (sig !== firma) {
     firma = sig;
     const icono = pintaSala.icono ??= $("pila").firstElementChild;
@@ -873,41 +1159,130 @@ function pintaSala() {
     $("cuantos").textContent = van.length === 1 ? `${van[0].f.n}: ${van[0].f.s}` : van.length ? `${van[0].f.n} y ${van.length - 1} más escuchando` : "Amigos";
     $("friends").setAttribute("aria-label", van.length ? "Amigos, escuchando ahora: " + van.map(x => x.f.n).join(", ") : "Amigos");
     $("gente").replaceChildren(...l.map(({ id, f, c }) => {
-      const n = el("p", "n", el("b", "", f.n || "Alguien"), " · ", el("span")), caja = el("div", "", n, el("p", "s", f.s ?? "Sin música"), f.s ? el("p", "", f.a) : null, f.s ? el("div", "b") : null), li = el("li", "amigo", mini(f, c.va), caja);
+      const n = el("p", "n", el("b", "", f.n || "Alguien"), " · ", el("span")), caja = el("div", "", n, el("p", "s", f.s ?? "Sin música"), f.s ? el("p", "", f.a) : null, f.s ? el("div", "b") : null, f.s && f.u !== undefined ? reacciones(id + "|" + f.u, id, f.s) : null), li = el("li", "amigo", mini(f, c.va), caja);
       li.dataset.id = id;
       if (f.s && (S.live || framed) && (framed || cancion(f.u))) { const b = el("button", "", "Poner"); b.type = "button"; b.setAttribute("aria-label", `Poner ${f.s} en mi tocadiscos`); b.onclick = () => ponDe(f); li.append(b) }
       return li;
     }));
   }
   for (const li of $("gente").children) { const f = SALA.gente.get(li.dataset.id); if (!f) continue; const c = como(f); li.querySelector(".n span").textContent = c.txt; li.querySelector(".b")?.style.setProperty("--p", (c.p ?? 0) * 100 + "%") }
-  pintaSug();
+  pintaSug(); pintaHoy(); pintaMejor();
+  const mias = S.track ? deObj(SALA.yo + "|" + S.track.uri) : []; $("smias").hidden = !mias.length; $("smias").textContent = mias.length ? "Lo que suena ahora: " + quienes(mias) : "";
   $("ssolo").hidden = l.length > 0; $("scomp").setAttribute("aria-checked", framed || comparto()); $("scompt").textContent = SALA.mal || (!S.live && !framed ? "Conecta tu Spotify para que te vean" : framed || comparto() ? `Te ven como ${framed ? "Dani" : yo().n}` : "Nadie ve lo que pones");
 }
 /* Sugerencias de canciones */
+const deObj = a => [...SALA.rx.values()].filter(x => x.a === a), junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " y " + l.at(-1);
+const quienes = l => junta(l.map(x => (x.de === SALA.yo ? "Tú" : x.n || "Alguien") + " " + (x.r || (x.de === SALA.yo ? "la votaste" : "la votó"))));
+/** Los tres botones de reacción. Tocar la que ya está puesta la quita. */
+function reacciones(a, para, s) {
+  const l = deObj(a), mia = l.find(x => x.de === SALA.yo)?.r;
+  const d = el("div", "rx", ...RX.map(r => { const n = l.filter(x => x.r === r).length, b = el("button", "", n ? `${r} ${n}` : r); b.type = "button"; b.setAttribute("aria-pressed", mia === r); b.setAttribute("aria-label", `Reaccionar con ${r} a ${s}` + (n ? `, ${n}` : "")); b.onclick = () => reacciona(a, para, s, mia === r ? null : r); return b })); return d;
+}
+async function reacciona(a, para, s, r) {
+  if (!S.live && !framed) return dice("Conecta tu Spotify para reaccionar.", true);
+  const id = await idDe("rx:" + a), antes = SALA.todo.get(id), o = { k: "rx", de: SALA.yo, n: yo().n, a, para, r, s: s.slice(0, 80) };
+  r ? pon(id, o) : fuera(id); dice(""); pintaSala(); if (framed) return;
+  try { if (r) await escribe(o, rutaB(id)); else if (!(await fetch(rutaB(id), { method: "DELETE" })).ok) throw 0; guardaSola() } catch { antes ? pon(id, antes) : fuera(id); dice("No se ha podido enviar. Prueba otra vez.", true); pintaSala() }
+}
 const ocultas = () => mem.get("ocultas", []), paraMi = f => f.de !== SALA.yo && (!f.para || f.para === SALA.yo) && !ocultas().includes(f.id);
 const nombre = id => SALA.gente.get(id)?.n || "un amigo";
 let firmaS = "", corte = 0, avisoT = 0;
 function pintaSug() {
-  const vistas = mem.get("vistas", 0), abierta = $("sala").open && !$("sdentro").hidden, todas = [...SALA.sug.values()].filter(f => paraMi(f) || f.de === SALA.yo).sort((a, b) => b.t - a.t).slice(0, 30), nuevas = todas.filter(f => f.t > vistas && f.de !== SALA.yo);
+  const vistas = mem.get("vistas", 0), abierta = $("sala").open && !$("sdentro").hidden && pestana === "canc", todas = [...SALA.sug.values()].filter(f => paraMi(f) || f.de === SALA.yo).sort((a, b) => b.t - a.t).slice(0, 30), nuevas = todas.filter(f => f.t > vistas && f.de !== SALA.yo);
   if (abierta && nuevas.length) mem.set("vistas", nuevas[0].t);
   const n = abierta ? 0 : nuevas.length; $("globo").hidden = !n; $("globo").textContent = n; if (n) $("friends").setAttribute("aria-label", `Amigos, ${n} ${n > 1 ? "sugerencias nuevas" : "sugerencia nueva"}`);
-  $("bsug").hidden = !todas.length; const cuando = f => hace(Date.now() + SALA.desfase - f.t), sig = JSON.stringify([todas.map(f => [f.id, cuando(f), nombre(f.para), f.t > corte]), S.live]);
+  $("tnum").hidden = !n; $("tnum").textContent = n; $("bsug").hidden = todas.length > 0; const cuando = f => hace(Date.now() + SALA.desfase - f.t), sig = JSON.stringify([todas.map(f => [f.id, cuando(f), nombre(f.para), f.t > corte, deObj(f.id).map(x => x.de + x.r)]), S.live]);
   if (sig === firmaS) return; firmaS = sig;
   $("lsug").replaceChildren(...todas.map(f => {
     const mia = f.de === SALA.yo, c = cancion(f.u), g = segura(f.g), i = el("img"); i.alt = ""; if (g) i.src = g;
     const boton = (t, h) => { const b = el("button", "", t); b.type = "button"; b.setAttribute("aria-label", `${t}: ${f.s}`); b.onclick = () => h(b); return b };
     let s = el("span", "", f.s); if (c) { s = el("a", "", f.s); s.href = `https://open.spotify.com/${c[1]}/${c[2]}`; s.target = "_blank"; s.rel = "noopener"; s.title = "Abrir en Spotify" }
-    return el("li", "cancion", i, el("div", "", el("p", "n", el("b", "", mia ? "Tú" : f.n || "Alguien"), ` · ${mia ? "para " + (f.para ? nombre(f.para) : "todos") : f.para ? "para ti" : "para todos"} · ${cuando(f)}`, !mia && f.t > corte ? el("i", "", " · Nueva") : null), el("p", "s", s), el("p", "", f.a), f.m ? el("p", "m", f.m) : null),
+    return el("li", "cancion", i, el("div", "", el("p", "n", el("b", "", mia ? "Tú" : f.n || "Alguien"), ` · ${mia ? "para " + (f.para ? nombre(f.para) : "todos") : f.para ? "para ti" : "para todos"} · ${cuando(f)}`, !mia && f.t > corte ? el("i", "", " · Nueva") : null), el("p", "s", s), el("p", "", f.a), f.m ? el("p", "m", f.m) : null, !mia ? reacciones(f.id, f.de, f.s) : deObj(f.id).length ? el("p", "quien", quienes(deObj(f.id))) : null),
       el("div", "row", ...(mia || !(S.live || framed) ? [] : [boton("Poner", () => ponDe(f)), boton("A la cola", b => encola(f, b))]), boton("Quitar", () => quita(f))));
   }));
 }
-/** Un cartel pequeño cuando llega una sugerencia con la app abierta. */
+/** Un cartel pequeño arriba, con un botón si lleva a algún sitio. */
+function cartel(t, boton, h, ms = 9000) { $("avtxt").textContent = t; $("avver").hidden = !boton; $("avver").textContent = boton ?? ""; $("avver").onclick = () => { $("aviso").hidden = true; h() }; $("aviso").hidden = false; clearTimeout(avisoT); avisoT = setTimeout(() => $("aviso").hidden = true, ms) }
+const hoy = (d = 0) => { const x = new Date(Date.now() - d * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}` };
+/** Avisa de lo que llega con la app abierta: sugerencias, reacciones a lo mío y canciones del día. */
 function avisa() {
+  const nuevo = (l, k) => { const v = mem.get(k, 0), n = l.filter(f => f.t > v); if (n.length) mem.set(k, Math.max(...n.map(f => f.t))); return n };
   const v = mem.get("vistas", 0), l = [...SALA.sug.values()].filter(f => paraMi(f) && f.t > v && !SALA.avisadas.has(f.id)); for (const f of l) SALA.avisadas.add(f.id);
-  if (!l.length || document.querySelector("dialog[open]")) return;
-  $("avtxt").textContent = l.length > 1 ? `Tienes ${l.length} sugerencias nuevas` : `${l[0].n || "Un amigo"} te sugiere «${l[0].s}»`; $("aviso").hidden = false; clearTimeout(avisoT); avisoT = setTimeout(() => $("aviso").hidden = true, 9000);
+  const rx = nuevo([...SALA.rx.values()].filter(x => x.para === SALA.yo && x.de !== SALA.yo), "vistasRx"), dia = nuevo([...SALA.dia.values()].filter(x => x.de !== SALA.yo && x.dia === hoy()), "vistasDia");
+  const ahora = rx.filter(x => S.track && x.a === SALA.yo + "|" + S.track.uri && Date.now() + SALA.desfase - x.t < 6e4); if (ahora.length) flota(ahora[0].r);
+  if (document.querySelector("dialog[open]")) return;
+  if (l.length) cartel(l.length > 1 ? `Tienes ${l.length} sugerencias nuevas` : `${l[0].n || "Un amigo"} te sugiere «${l[0].s}»`, "Ver", () => abreSala("canc"));
+  else if (rx.length) cartel(rx.length > 1 ? `Tienes ${rx.length} reacciones nuevas` : `${rx[0].n || "Un amigo"} ha reaccionado a «${rx[0].s}» ${rx[0].r}`, "Ver", () => abreSala(rx[0].a.includes("|") ? "ahora" : "canc"));
+  else if (dia.length) cartel(dia.length > 1 ? `Hay ${dia.length} canciones del día nuevas` : `${dia[0].n || "Un amigo"} ha elegido su canción del día: «${dia[0].c.s}»`, "Ver", () => abreSala("hoy"));
 }
-$("avver").onclick = () => { $("aviso").hidden = true; abreSala(); $("bsug").scrollIntoView({ block: "start" }) };
+/** La reacción sube flotando desde el disco. */
+function flota(r) { $("sube")?.remove(); const b = $("disc").getBoundingClientRect(), x = el("span", "", r); x.id = "sube"; x.setAttribute("aria-hidden", "true"); x.style.left = b.left + b.width * .62 + "px"; x.style.top = b.top + b.height * .5 + "px"; document.body.append(x); setTimeout(() => x.remove(), 2700) }
+
+/* Canción del día: una por persona, y un voto por persona */
+const votosDe = d => [...SALA.votos.values()].filter(v => v.dia === d.dia && v.a === d.id + "|" + d.c.u && v.de !== d.de), delDia = f => [...SALA.dia.values()].filter(d => d.dia === f).sort((a, b) => votosDe(b).length - votosDe(a).length || a.t - b.t);
+let firmaH = "", firmaM = "", pestana = "ahora", paraQue = "sug";
+const enlace = (c, s = c.s) => { const m = cancion(c.u); if (!m) return el("span", "", s); const a = el("a", "", s); a.href = `https://open.spotify.com/${m[1]}/${m[2]}`; a.target = "_blank"; a.rel = "noopener"; a.title = "Abrir en Spotify"; return a };
+const tapa = c => { const i = el("img"), g = segura(c.g); i.alt = ""; if (g) i.src = g; return i }, btn = (t, et, h) => { const b = el("button", "", t); b.type = "button"; b.setAttribute("aria-label", et); b.onclick = () => h(b); return b };
+const nVotos = n => n === 1 ? "1 voto" : `${n} votos`;
+function pintaHoy() {
+  const l = delDia(hoy()), ay = delDia(hoy(1)).filter(d => votosDe(d).length), mia = l.find(d => d.de === SALA.yo), mi = [...SALA.votos.values()].find(v => v.de === SALA.yo && v.dia === hoy())?.a, sig = JSON.stringify([l.map(d => [d.id, d.c.u, d.m, votosDe(d).map(v => v.de)]), ay.map(d => d.id), mi, S.live]);
+  if (sig === firmaH) return; firmaH = sig; $("dmia").textContent = mia ? "Cambiar la mía" : "Elegir la mía"; $("dmia").classList.toggle("main", !mia);
+  $("lhoy").replaceChildren(...l.map(d => {
+    const v = votosDe(d), yoV = mi === d.id + "|" + d.c.u, suya = d.de === SALA.yo;
+    return el("li", "cancion", tapa(d.c), el("div", "", el("p", "n", el("b", "", suya ? "Tú" : d.n || "Alguien"), v.length ? el("span", "voto", ` · ${nVotos(v.length)}`) : null), el("p", "s", enlace(d.c)), el("p", "", d.c.a), d.m ? el("p", "m", d.m) : null, v.length ? el("p", "quien", `Votada por ${junta(v.map(x => x.de === SALA.yo ? "ti" : x.n || "alguien"))}`) : null),
+      el("div", "row", suya ? null : Object.assign(btn(yoV ? "Votada" : "Votar", `${yoV ? "Quitar el voto a" : "Votar"} ${d.c.s}`, () => vota(d, yoV)), { className: yoV ? "main" : "" }), S.live || framed ? btn("Poner", "Poner " + d.c.s, () => ponDe({ ...d.c })) : null, suya ? btn("Quitar", "Quitar mi canción del día", () => quita(d)) : null));
+  }));
+  const top = ay.filter(d => votosDe(d).length === votosDe(ay[0]).length); $("dayer").hidden = !ay.length; if (ay.length) $("dayer").textContent = `Ayer, la más votada fue ${junta(top.map(d => `«${d.c.s}», de ${d.de === SALA.yo ? "ti" : d.n}`))}, con ${nVotos(votosDe(ay[0]).length)}.`;
+}
+async function vota(d, quitar) {
+  if (!S.live && !framed) return dice("Conecta tu Spotify para votar.", true);
+  const id = await idDe("voto:" + d.dia), antes = SALA.todo.get(id), o = { k: "voto", de: SALA.yo, n: yo().n, dia: d.dia, a: d.id + "|" + d.c.u };
+  quitar ? fuera(id) : pon(id, o); dice(""); pintaSala(); if (framed) return;
+  try { if (!quitar) await escribe(o, rutaB(id)); else if (!(await fetch(rutaB(id), { method: "DELETE" })).ok) throw 0; guardaSola() } catch { antes ? pon(id, antes) : fuera(id); dice("No se ha podido votar. Prueba otra vez.", true); pintaSala() }
+}
+async function eligeDia(t, mal) {
+  const id = await idDe("dia:" + hoy()), o = { k: "dia", de: SALA.yo, n: yo().n, dia: hoy(), m: $("msug").value.trim().slice(0, 140), c: { s: t.name.slice(0, 100), a: t.artist.slice(0, 100), g: segura(t.mid ?? t.img) ?? undefined, u: t.uri ?? t.id, d: Math.round(t.dur) } };
+  $("envia").disabled = true;
+  try { if (!framed) await escribe(o, rutaB(id)); pon(id, o); $("dsug").close(); dice("Ya está puesta tu canción del día."); pintaSala() } catch { mal("No se ha podido enviar. Revisa tu conexión y prueba otra vez.") } finally { $("envia").disabled = false }
+}
+
+/* Lo mejor: lo que ha gustado al grupo, y su lista en Spotify */
+function gustos() {
+  const m = new Map(), mete = (c, l) => { const k = c.u || c.s, y = m.get(k) ?? { c, q: new Map() }; for (const x of l) y.q.set(x.de, x); if (y.q.size) m.set(k, y) };
+  for (const f of SALA.sug.values()) if (!f.para || f.para === SALA.yo || f.de === SALA.yo) mete(f, deObj(f.id));
+  for (const d of SALA.dia.values()) mete(d.c, votosDe(d).map(v => ({ ...v, r: "" })));
+  return [...m.values()].sort((a, b) => b.q.size - a.q.size).slice(0, 30);
+}
+const LISTA = "Tocadiscos con amigos", PERMISOS = ["playlist-modify-private", "playlist-read-private"];
+function pintaMejor() {
+  const l = gustos(), li = mem.get("lista", null), va = !!li?.auto && tiene(PERMISOS), sig = JSON.stringify([l.map(x => [x.c.u, x.c.s, [...x.q.values()].map(y => y.de + y.r)]), va, li?.id, li?.n, S.live]);
+  if (sig === firmaM) return; firmaM = sig; $("nmejor").hidden = l.length > 0;
+  $("lmejor").replaceChildren(...l.map(({ c, q }) => el("li", "cancion", tapa(c), el("div", "", el("p", "s", enlace(c)), el("p", "", c.a), el("p", "quien", quienes([...q.values()]))), S.live || framed ? el("div", "row", btn("Poner", "Poner " + c.s, () => ponDe({ ...c }))) : null)));
+  $("listat").textContent = va ? `Se guardan solas en tu lista «${LISTA}» cada vez que abres el tocadiscos.` : `Se crea una lista privada en tu cuenta, «${LISTA}», y se van añadiendo solas. Cada uno tiene la suya.`; if (va && li.id) $("listat").append(" ", Object.assign(el("a", "", "Abrir la lista"), { href: "https://open.spotify.com/playlist/" + li.id, target: "_blank", rel: "noopener" }));
+  $("listag").textContent = va ? "Guardar ahora" : "Guardar en mi Spotify"; $("listaq").hidden = !va;
+}
+let guardando = false, guardaT = 0;
+/** Pasa a mi lista de Spotify las canciones que han gustado y que aún no he guardado nunca. Lo que quite yo a mano no vuelve. */
+async function guardaLista(solo) {
+  if (guardando) return; guardando = true;
+  try {
+    let li = mem.get("lista", null), hay = null; const mia = mem.get("spot", null)?.id;
+    for (let o = 0; o < 400 && !hay; o += 50) { const r = await api(`/me/playlists?limit=50&offset=${o}`), its = (r?.items ?? []).filter(Boolean); hay = its.find(x => x.id === li?.id) ?? its.find(x => !li?.id && x.name === LISTA && (!mia || x.owner?.id === mia)); if (!r?.next) break }
+    if (!hay) { if (solo) return mem.set("lista", { auto: false }); hay = await api("/me/playlists", "POST", { name: LISTA, public: false, description: "Las canciones que más nos gustan en el tocadiscos" }); mem.del("puestas") } // si la ha borrado de Spotify, no se vuelve a crear sola
+    const ya = new Set(mem.get("puestas", []));
+    for (let o = 0; o < 1000; o += 50) { const r = await api(`/playlists/${hay.id}/items?limit=50&offset=${o}`); for (const x of r?.items ?? []) ya.add((x.item ?? x.track)?.uri); if (!r?.next) break }
+    const n = gustos().map(x => x.c.u).filter(u => cancion(u) && !ya.has(u)); if (n.length) await api(`/playlists/${hay.id}/items`, "POST", { uris: n });
+    mem.set("puestas", [...new Set([...mem.get("puestas", []), ...n])].slice(-400)); mem.set("lista", { id: hay.id, auto: true, n: Date.now() }); firmaM = "";
+    if (!solo) dice(n.length > 1 ? `Guardadas ${n.length} canciones en «${LISTA}».` : n.length ? `Guardada 1 canción en «${LISTA}».` : "La lista ya está al día."); pintaSala();
+  } catch (e) { if (!solo) dice(e.status === 403 ? "Spotify no ha dado permiso para tus listas." : "No he podido guardar en Spotify. Prueba otra vez.", true) } finally { guardando = false }
+}
+/** Si ya tiene la lista activada, guarda sola lo nuevo un momento después de que llegue. */
+function guardaSola() { if (framed || !S.live || !mem.get("lista", null)?.auto || !tiene(PERMISOS)) return; const p = new Set(mem.get("puestas", [])); if (!gustos().some(x => !p.has(x.c.u))) return; clearTimeout(guardaT); guardaT = setTimeout(() => guardaLista(true), 4000) }
+$("listag").onclick = () => { if (framed) return dice("En la muestra no se guarda nada."); if (!S.live) return dice("Conecta tu Spotify para guardar la lista.", true); if (!tiene(PERMISOS)) return login(mem.get("cliente", ""), PERMISOS, "lista"); guardaLista() };
+$("listaq").onclick = () => { mem.set("lista", { ...mem.get("lista", {}), auto: false }); firmaM = ""; dice("Ya no se guardan. La lista sigue en tu Spotify."); pintaSala() };
+
+function pesta(p) { pestana = p; for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.dataset.p === p); for (const d of document.querySelectorAll("[data-panel]")) d.hidden = d.dataset.panel !== p; $("sala").scrollTop = 0; corte = mem.get("vistas", 0); firmaS = ""; dice(""); pintaSala() }
+for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => pesta(b.dataset.p);
 const dice = (t, mal) => { $("sfallo").textContent = t; $("sfallo").style.color = mal ? "#a3231a" : "#1f6b3a"; $("sfallo").hidden = !t };
 async function encola(f, b) {
   if (!framed) { b.disabled = true; const ok = await order("/me/player/queue?uri=" + encodeURIComponent(f.u), "POST"); b.disabled = false; await wait(30); if (!ok) return dice($("note").textContent, true) }
@@ -916,7 +1291,7 @@ async function encola(f, b) {
 async function quita(f) {
   if (!framed && (f.de === SALA.yo || f.para)) { try { const r = await fetch(rutaB(f.id), { method: "DELETE" }); if (!r.ok) throw 0 } catch { return dice("No se ha podido quitar. Prueba otra vez.", true) } }
   else mem.set("ocultas", [...ocultas().filter(i => SALA.sug.has(i)), f.id]);
-  dice(""); if (f.de === SALA.yo || f.para) SALA.sug.delete(f.id); pintaSala();
+  dice(""); if (f.de === SALA.yo || f.para) fuera(f.id); pintaSala();
 }
 let elegida = null, destino = "", busca = 0, vezB = 0;
 function listaSug(l, txt = "") {
@@ -934,18 +1309,20 @@ async function buscaSug() {
   catch (e) { if (v === vezB) listaSug([], e.status === 429 ? "Spotify pide una pausa. Espera unos segundos y prueba otra vez." : "No he podido buscar en Spotify. Prueba otra vez.") }
 }
 $("qsug").oninput = () => { clearTimeout(busca); busca = setTimeout(buscaSug, 350) };
-$("sug").onclick = () => {
-  if (!S.live && !framed) return dice("Conecta tu Spotify para sugerir canciones.", true); dice("");
+const eligeCancion = q => {
+  if (!S.live && !framed) return dice("Conecta tu Spotify para elegir canciones.", true); dice(""); paraQue = q;
+  $("gh").textContent = q === "dia" ? "Tu canción del día" : "Sugerir una canción"; $("pt").hidden = $("para").hidden = q === "dia"; $("envia").textContent = q === "dia" ? "Elegir esta" : "Enviar";
   $("qsug").value = $("msug").value = ""; $("esug").hidden = true; elegida = recientes()[0] ?? null; buscaSug(); if (!SALA.gente.has(destino)) destino = "";
   $("para").replaceChildren(...[["", "Todos"], ...[...SALA.gente].map(([id, f]) => [id, f.n || "Alguien"])].map(([id, n]) => { const b = el("button", "", n); b.type = "button"; b.setAttribute("aria-pressed", id === destino); b.onclick = () => { destino = id; for (const x of $("para").children) x.setAttribute("aria-pressed", x === b) }; return b }));
   $("dsug").showModal();
 };
+$("sug").onclick = () => eligeCancion("sug"); $("dmia").onclick = () => eligeCancion("dia");
 $("csug").onclick = () => $("dsug").close();
 $("envia").onclick = async () => {
   const mal = t => { $("esug").textContent = t; $("esug").hidden = false }, t = elegida; if (!t) return mal("Elige una canción de la lista.");
-  const id = hex(crypto.getRandomValues(new Uint8Array(8))), o = { de: SALA.yo, n: yo().n, para: destino, s: t.name.slice(0, 100), a: t.artist.slice(0, 100), g: segura(t.mid ?? t.img) ?? undefined, u: t.uri, d: Math.round(t.dur), m: $("msug").value.trim().slice(0, 140) };
+  if (paraQue === "dia") return eligeDia(t, mal); const id = hex(crypto.getRandomValues(new Uint8Array(8))), o = { de: SALA.yo, n: yo().n, para: destino, s: t.name.slice(0, 100), a: t.artist.slice(0, 100), g: segura(t.mid ?? t.img) ?? undefined, u: t.uri, d: Math.round(t.dur), m: $("msug").value.trim().slice(0, 140) };
   $("envia").disabled = true;
-  try { if (!framed) await escribe(o, rutaB(id)); SALA.sug.set(id, { ...o, id, t: Date.now() + SALA.desfase }); $("dsug").close(); dice(`Enviada a ${o.para ? nombre(o.para) : "todos"}.`); pintaSala() }
+  try { if (!framed) await escribe(o, rutaB(id)); pon(id, o); $("dsug").close(); dice(`Enviada a ${o.para ? nombre(o.para) : "todos"}.`); pintaSala() }
   catch { mal("No se ha podido enviar. Revisa tu conexión y prueba otra vez.") } finally { $("envia").disabled = false }
 };
 async function ponDe(f) {
@@ -954,14 +1331,15 @@ async function ponDe(f) {
   const t = { id: f.u.split(":")[2], uri: f.u, name: f.s, artist: f.a, album: "", dur: f.d, img: segura(f.g), small: segura(f.g) };
   S.track = t; S.playing = true; setPos(0); draw(); order("/me/player/play", "PUT", { uris: [f.u] });
 }
-function abreSala() {
+function abreSala(p) {
   const inv = framed ? null : mem.get("invitacion", null), dentro = framed || (!!sala() && !inv);
   $("sdentro").hidden = !dentro; $("screa").hidden = dentro || !!inv; $("sentra").hidden = dentro; $("smal").hidden = true;
   $("ssale").hidden = $("sinv").hidden = framed; if (framed) $("snota").textContent = "Muestra con amigos y canciones inventados. En tu web saldrán los de verdad.";
   $("sinvita").hidden = !inv; $("sinvita").textContent = "Paso 2 de 2. Es una sala privada para ver entre amigos qué está escuchando cada uno." + (sala() && inv ? " Al entrar, saldrás de la sala en la que estás ahora." : "") + (S.live ? "" : " Después conecta tu Spotify con el botón de arriba.");
-  $("sgo").textContent = inv ? "Entrar y compartir" : "Crear la sala"; if (!dentro) $("snom").value ||= yo().n || mem.get("spot", null)?.n || ""; $("sver").textContent = "Versión " + VERSION; firma = firmaS = ""; if (!$("sala").open) { corte = mem.get("vistas", 0); dice(""); $("aviso").hidden = true; $("sala").showModal() } pintaSala();
+  $("sgo").textContent = inv ? "Entrar y compartir" : "Crear la sala"; if (!dentro) $("snom").value ||= yo().n || mem.get("spot", null)?.n || ""; $("sver").textContent = "Versión " + VERSION; firma = firmaS = ""; const nuevas = [...SALA.sug.values()].some(f => paraMi(f) && f.t > mem.get("vistas", 0));
+  if (!$("sala").open) { $("aviso").hidden = true; $("sala").showModal(); pesta(typeof p === "string" ? p : nuevas ? "canc" : "ahora") } else if (typeof p === "string") pesta(p); else pintaSala();
 }
-$("friends").onclick = abreSala; $("scierra").onclick = () => { const i = mem.get("invitacion", null); if (i) mem.set("noinv", i.s); mem.del("invitacion"); direccion(); $("sala").close() };
+$("friends").onclick = () => abreSala(); $("scierra").onclick = () => { const i = mem.get("invitacion", null); if (i) mem.set("noinv", i.s); mem.del("invitacion"); direccion(); $("sala").close() };
 $("copyr").onclick = () => copied($("copyr"), $("reglas").value, $("reglas"));
 $("senl").oninput = () => { // en iPhone y iPad los enlaces se abren en el navegador: así se entra también desde la app instalada
   let u; try { u = new URL($("senl").value.trim()) } catch { return } const x = leeEnlace(u.hash); if (!x) return;
@@ -979,13 +1357,13 @@ $("sentra").onsubmit = async e => {
     if (antes && antes.s !== x.s) { retira(); await callo() }
     mem.set("yo", { ...yo(), n }); await quien(); await prepara(x);
     try { await escribe(ficha()) } catch (e) { const c = (e.buena ?? "").replace(/\/+$/, ""); if (!esBase(c)) throw e; x.u = c; await prepara(x); await escribe(ficha()) } // si la región no era esa, Firebase dice cuál es
-    mem.set("sala", x); mem.set("comparto", true); mem.del("invitacion"); SALA.mal = ""; SALA.gente.clear(); SALA.sug.clear(); direccion(); escucha(); if (!S.live) callo(); abreSala();
+    mem.set("sala", x); mem.set("comparto", true); mem.del("invitacion"); SALA.mal = ""; SALA.gente.clear(); SALA.todo.clear(); reparte(); direccion(); escucha(); if (!S.live) callo(); abreSala();
   } catch (err) { if (antes) prepara(antes); else SALA.clave = null; mal(err.status === 401 ? "La base de datos no deja escribir. Revisa que hayas pegado las reglas y pulsado «Publish»." : "No he podido llegar a esa base de datos. Revisa la dirección y tu conexión.") }
   finally { $("sgo").disabled = false }
 };
 $("scomp").onclick = () => { if (framed) return; const on = !comparto(); mem.set("comparto", on); if (on) cuenta(true); else callo(); pintaSala() };
 $("sinv").onclick = () => { $("sala").close(); $("share").onclick() };
-$("ssale").onclick = () => { mem.set("noinv", sala()?.s ?? ""); SALA.flujo?.close(); SALA.flujoB?.close(); SALA.flujo = SALA.flujoB = null; retira(); callo(); SALA.sug.clear(); SALA.clave = null; SALA.gente.clear(); SALA.crudo = {}; mem.del("sala"); direccion(); $("sala").close(); pintaSala() };
+$("ssale").onclick = () => { mem.set("noinv", sala()?.s ?? ""); SALA.flujo?.close(); SALA.flujoB?.close(); SALA.flujo = SALA.flujoB = null; retira(); callo(); SALA.todo.clear(); reparte(); SALA.clave = null; SALA.gente.clear(); SALA.crudo = {}; mem.del("sala"); direccion(); $("sala").close(); pintaSala() };
 async function entraSala() { const x = sala(); if (x) { try { await prepara(x); escucha() } catch {} } pintaSala() }
 setInterval(pintaSala, 1000);
 
@@ -997,7 +1375,7 @@ const guest = on => { $("guest").hidden = !on; $("otra").hidden = !on; $("steps"
 const copied = async (btn, text, el) => { try { await navigator.clipboard.writeText(text); btn.textContent = "Copiado" } catch { getSelection().selectAllChildren(el) } };
 const bad = t => { $("bad").textContent = t; $("bad").hidden = !t };
 $("connect").onclick = () => {
-  if (S.live) retira(); if (S.live) return bye("Desconectado. Esto vuelve a ser la muestra, sin sonido");
+  if (S.live) { retira(); for (const k of ["lista", "puestas"]) mem.del(k) } if (S.live) return bye("Desconectado. Esto vuelve a ser la muestra, sin sonido");
   $("framed").hidden = !framed; $("form").hidden = $("go").hidden = framed;
   $("uri").textContent = here; $("cid").value = mem.get("cliente", ""); guest(isId(mem.get("cliente", ""))); $("paso1").hidden = !mem.get("invitacion", null);
   bad(wrong ? "Spotify solo acepta direcciones https o http://127.0.0.1. Abre la página desde una de ellas para conectar." : "");
@@ -1007,7 +1385,7 @@ $("close").onclick = () => $("dlg").close();
 $("copy").onclick = () => copied($("copy"), here, $("uri"));
 $("own").onclick = () => { guest(false); $("cid").focus() };
 $("share").hidden = framed;
-$("share").onclick = () => { $("link").textContent = invite(); $("noid").hidden = isId(mem.get("cliente", "")); $("consala").hidden = !sala(); $("copy2").textContent = "Copiar"; $("inv").showModal() };
+$("share").onclick = () => { $("menu").close(); $("link").textContent = invite(); $("noid").hidden = isId(mem.get("cliente", "")); $("consala").hidden = !sala(); $("copy2").textContent = "Copiar"; $("inv").showModal() };
 $("send").hidden = !navigator.share;
 $("send").onclick = () => navigator.share({ title: "Tocadiscos para Spotify", text: "Mira tu Spotify como un vinilo", url: invite() }).catch(() => {});
 $("copy2").onclick = () => copied($("copy2"), invite(), $("link"));
@@ -1041,7 +1419,11 @@ async function boot(h) {
     SALA.gente = new Map([["a", f(demo[2], "Ana", true, 62000, 0)], ["b", f(demo[1], "Leo", true, 20000, 0)], ["c", f(demo[3], "Marta", false, 90000, 25 * 60000)]]);
     SALA.gente.get("a").v = { a: "#0b5fa8", b: "#7fe0e6", e: "humo" }; SALA.gente.get("b").v = { a: "#f4d925", b: "#17181a", e: "mitades" }; SALA.gente.get("c").v = { a: "#4b1f7a", b: "#d59bff", e: "anillos" }; SALA.yo = "yo";
     const g = (id, de, n, para, d, m, at) => [id, { id, de, n, para, s: d.name, a: d.artist, g: d.img, u: "", d: d.dur, m, t: t - at }];
-    SALA.sug = new Map([g("1", "a", "Ana", "yo", demo[4], "Esta te va a encantar para estudiar", 4 * 60000), g("2", "b", "Leo", "", demo[1], "", 3 * 36e5)]); return pintaSala();
+    const h = (id, o, at = 6e5) => [id, { id, t: t - at, ...o }], c = d => ({ s: d.name, a: d.artist, g: d.img, u: "", d: d.dur }), u = d => ({ ...c(d), u: d.id }), v = (de, n, id, d, dia = hoy()) => h("v" + de + dia, { k: "voto", de, n, dia, a: id + "|" + d.id });
+    SALA.todo = new Map([g("1", "a", "Ana", "yo", demo[4], "Esta te va a encantar para estudiar", 4 * 60000), g("2", "b", "Leo", "", demo[1], "", 3 * 36e5), g("3", "yo", "Dani", "", demo[3], "", 9 * 36e5),
+      h("r1", { k: "rx", de: "a", n: "Ana", a: "3", para: "yo", r: "❤️", s: demo[3].name }), h("r2", { k: "rx", de: "b", n: "Leo", a: "3", para: "yo", r: "🔥", s: demo[3].name }), h("r3", { k: "rx", de: "c", n: "Marta", a: "2", para: "b", r: "👏", s: demo[1].name }),
+      h("d1", { k: "dia", de: "a", n: "Ana", dia: hoy(), c: u(demo[2]) }), h("d2", { k: "dia", de: "c", n: "Marta", dia: hoy(), c: u(demo[0]), m: "Para empezar el día con calma" }), h("d3", { k: "dia", de: "b", n: "Leo", dia: hoy(1), c: u(demo[4]) }, 9e7),
+      v("b", "Leo", "d1", demo[2]), v("a", "Ana", "d3", demo[4], hoy(1)), v("c", "Marta", "d3", demo[4], hoy(1))]); for (const k of ["vistasRx", "vistasDia"]) mem.set(k, t); reparte(); return pintaSala();
   }
   const q = new URLSearchParams(location.search), inv = leeEnlace(location.hash);
   const instalada = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; // el icono guarda el enlace: si ya dijo que no, no se le vuelve a preguntar
@@ -1050,15 +1432,17 @@ async function boot(h) {
   if (isId(q.get("app")) && !mem.get("llave", null)) mem.set("cliente", q.get("app"));
   // La dirección lleva siempre el Client ID (es público), para que no se pierda al añadirla a la pantalla de inicio
   direccion();
+  let fallo = "", vuelve = null;
   if (q.has("code") || q.has("error")) {
     const s = mem.get("pkce", {}); mem.del("pkce");
-    if (q.has("error")) return say("No se ha dado permiso en Spotify. Sigue la muestra, sin sonido");
-    if (!s.st || q.get("state") !== s.st) return say("La conexión no se ha completado. Prueba otra vez");
-    try { await token({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: here, code_verifier: s.v }) }
-    catch { return say("Spotify no ha aceptado la conexión. Prueba otra vez") }
+    if (q.has("error")) fallo = "No se ha dado permiso en Spotify";
+    else if (!s.st || q.get("state") !== s.st) fallo = "La conexión no se ha completado. Prueba otra vez";
+    else try { await token({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: here, code_verifier: s.v }); vuelve = s.vuelve } catch { fallo = "Spotify no ha aceptado la conexión. Prueba otra vez" }
+    if (fallo && !mem.get("llave", null)) return say(fallo + (q.has("error") ? ". Sigue la muestra, sin sonido" : ""));
   }
   alDia();
-  if (mem.get("llave", null)) start(); else if (mem.get("invitacion", null)) { // primero Spotify, después la sala
+  if (mem.get("llave", null)) { start(); if (fallo) cartel(fallo + ". Lo demás sigue igual"); else if (vuelve === "lista") setTimeout(() => { if (!SALA.clave) return; abreSala("mejor"); guardaLista() }, 1500); else if (vuelve === "albumes") abreAlbumes() }
+  else if (mem.get("invitacion", null)) { // primero Spotify, después la sala
     say("Te han invitado a una sala. Conecta tu Spotify para entrar"); $("connect").click();
   }
 }
