@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tocadiscos para Spotify</title>
-<meta name="claude:search" content="Un tocadiscos a pantalla completa para Spotify: la canción que suena aparece como un vinilo que gira, con su funda y un brazo que avanza con la canción. Se desliza el disco para cambiar de canción, se arrastra la aguja para adelantar o retroceder, se elige el acabado y se ve en una sala privada qué están escuchando los amigos. Reproductor de vinilos, now playing, pantalla de ambiente.">
+<meta name="claude:search" content="Un tocadiscos a pantalla completa para Spotify: la canción que suena aparece como un vinilo que gira, con su funda y un brazo que avanza con la canción. Se desliza el disco para cambiar de canción, se arrastra la aguja para adelantar o retroceder, se diseña el disco con tus colores y, en una sala privada, se ve qué escuchan los amigos y se mandan sugerencias de canciones. Reproductor de vinilos, now playing, pantalla de ambiente.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,13 +45,14 @@ body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.
 #note{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 #friends{display:flex;align-items:center;gap:9px;max-width:330px}#pila{display:flex;flex:none}#pila svg{width:23px;height:23px;fill:currentColor}#pila .mini{width:32px}#pila .mini+.mini{margin-left:-11px}#pila .mini::after{display:none}
 #cuantos{overflow:hidden;text-overflow:ellipsis}
+#friends{position:relative;overflow:visible}#globo{position:absolute;right:-3px;top:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#d8492f;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center}
 .mini{position:relative;display:block;flex:none;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,transparent 45%,rgb(255 255 255/.1) 46% 47.5%,transparent 48.5% 57%,rgb(255 255 255/.1) 58% 59.5%,transparent 60.5%),#15181a;box-shadow:0 2px 6px rgb(0 0 0/.4),inset 0 0 0 1px rgb(255 255 255/.16);animation:spin 6s linear infinite paused}
 .mini.va{animation-play-state:running}.mini img{position:absolute;inset:24%;width:52%;height:52%;border-radius:50%;object-fit:cover}.mini::after{content:"";position:absolute;inset:46.5%;border-radius:50%;background:#15181a;box-shadow:0 0 0 2px #fbfaf7}
 </style>
 <header id="bar">
   <p id="note" role="status">Muestra inventada, sin sonido</p>
   <button class="pill" id="connect">Conectar Spotify</button>
-  <button class="pill" id="friends" aria-label="Amigos"><span id="pila"><svg viewBox="0 0 24 24"><path d="M9 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zm7.300-.3a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 19.500c0-3.600 3-6 7-6s7 2.400 7 6zm15.900 0H22c0-3-2.100-5.300-5.700-5.300-.5 0-.9 0-1.300.1 1.800 1.200 2.900 3 2.900 5.200z"/></svg></span><span id="cuantos">Amigos</span></button>
+  <button class="pill" id="friends" aria-label="Amigos"><span id="pila"><svg viewBox="0 0 24 24"><path d="M9 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zm7.300-.3a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 19.500c0-3.600 3-6 7-6s7 2.400 7 6zm15.900 0H22c0-3-2.100-5.300-5.700-5.300-.5 0-.9 0-1.300.1 1.800 1.200 2.900 3 2.900 5.200z"/></svg></span><span id="cuantos">Amigos</span><span id="globo" aria-hidden="true" hidden></span></button>
   <button class="ico" id="share" aria-label="Compartir con amigos"><svg viewBox="0 0 24 24"><path d="M12 2l5 5-1.5 1.5L13 6v9h-2V6L8.500 8.500 7 7zM5 10h4v2H7v8h10v-8h-2v-2h4v12H5z"/></svg></button>
   <button class="ico" id="solo" aria-label="Ver solo el vinilo"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 0h2v5h-5v-2h3z"/></svg></button>
 </header>
@@ -70,7 +71,7 @@ body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.
 @keyframes spin{to{transform:rotate(1turn)}}
 #spin canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
 #shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 3%,rgb(255 110 150/.1) 6%,rgb(255 225 140/.16) 8.500%,rgb(255 255 255/.42) 11%,rgb(130 225 255/.17) 13.5%,rgb(150 130 255/.1) 16%,transparent 20% 50%,rgb(255 110 150/.08) 54%,rgb(255 225 140/.12) 57%,rgb(255 255 255/.32) 60%,rgb(130 225 255/.14) 63%,transparent 69%);-webkit-mask:radial-gradient(circle,transparent 46%,#000 46.6%);mask:radial-gradient(circle closest-side,transparent 46%,#000 46.6%);box-shadow:inset 0 0 0 1px rgb(255 255 255/.4),inset 0 calc(.35*var(--k)) calc(.5*var(--k)) rgb(255 255 255/.35),inset 0 calc(-.35*var(--k)) calc(.6*var(--k)) rgb(0 0 0/.28)}
-#label{position:absolute;inset:27.5%;border-radius:50%;background:radial-gradient(circle,transparent 67.6%,rgb(0 0 0/.16) 68% 68.6%,transparent 69%),linear-gradient(var(--lab,#dfe5e8) 0 50%,#fbfaf7 50%);color:#1b2024;box-shadow:0 0 0 calc(.18*var(--k)) #22282c;overflow:hidden}
+#label{position:absolute;inset:27.5%;border-radius:50%;background:radial-gradient(circle,transparent 67.6%,rgb(0 0 0/.16) 68% 68.6%,transparent 69%),linear-gradient(var(--labm,var(--lab,#dfe5e8)) 0 50%,var(--lab2,#fbfaf7) 50%);color:var(--lin,#1b2024);box-shadow:0 0 0 calc(.18*var(--k)) #22282c;overflow:hidden}
 #label svg{position:absolute;inset:0;width:100%;height:100%}
 #label p{position:absolute;left:16%;right:16%;margin:0;text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}
 #lart{top:23%;font-size:calc(1.55*var(--k));line-height:1.15;-webkit-line-clamp:1}
@@ -100,7 +101,7 @@ body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.
   <button id="sleeve" aria-label="Sacar el disco de la funda"><img id="cover" alt=""></button>
   <div id="deck"><button id="disc" aria-label="Reproducir o pausar. Desliza para cambiar de canción">
     <div id="spin"><canvas id="wax" width="1000" height="1000"></canvas>
-      <div id="label"><svg viewBox="0 0 200 200" aria-hidden="true"><path id="ring" fill="none" d="M100 187A87 87 0 1 1 100.1 187"/><text font-size="7.6" fill="#1b2024"><textPath href="#ring" id="lring"></textPath></text></svg><p id="lart"></p><p id="ltit"></p></div>
+      <div id="label"><svg viewBox="0 0 200 200" aria-hidden="true"><path id="ring" fill="none" d="M100 187A87 87 0 1 1 100.1 187"/><text font-size="7.6" fill="currentColor"><textPath href="#ring" id="lring"></textPath></text></svg><p id="lart"></p><p id="ltit"></p></div>
       <div id="hole"></div></div>
     <div id="shine"></div></button></div>
   <div id="armz"><div id="pivot"><svg id="arm" viewBox="0 0 100 460" aria-hidden="true">
@@ -143,6 +144,10 @@ body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.
 #opts i::after{content:"";position:absolute;inset:33%;border-radius:50%;background:#fbfaf7}
 #opts [aria-pressed=true]{background:var(--panel);box-shadow:inset 0 0 0 2px var(--ink)}
 #rpm{font-size:14px;font-weight:700}
+#opts #mio i::after{content:none}#mio svg{position:absolute;inset:0;margin:auto;width:17px;height:17px;padding:2px;border-radius:50%;background:#fbfaf7;fill:#1b2024}
+#aviso{position:fixed;z-index:20;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 58px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:26px;background:#1b2024;color:#fbfaf7;box-shadow:0 10px 30px rgb(0 0 0/.35);animation:baja .35s}
+#aviso p{margin:0;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#aviso button{flex:none;min-height:44px;padding:0 18px;border-radius:22px;background:#fbfaf7;color:#1b2024;font-weight:700}
+@keyframes baja{from{opacity:0;translate:0 -14px}}
 @media (max-width:640px){#cuantos{display:none}#friends{padding:0 11px}#bar{gap:6px}#note{font-size:13px}.pill{padding:0 13px;font-size:15px}#hint{font-size:13px;bottom:4px}#desk{gap:8px 10px}#keys{gap:0}#low{flex-direction:column;align-items:stretch;gap:6px}#opts{justify-content:center}}
 @media (max-height:640px){#low{display:none}}
 /* iPad y ordenador: los discos recientes van al lateral y el tocadiscos crece */
@@ -170,6 +175,7 @@ body::before{content:"";position:fixed;inset:0;background:var(--grain);opacity:.
       <button data-fin="humo" aria-label="Vinilo translúcido"><i style="--w:#b9bdbf"></i></button>
       <button data-fin="negro" aria-label="Vinilo negro"><i style="--w:#131516"></i></button>
       <button data-fin="color" aria-label="Vinilo del color de la portada"><i style="--w:var(--accent)"></i></button>
+      <button id="mio" data-fin="mio" aria-label="Personalizar los colores del disco"><i><svg viewBox="0 0 24 24"><path d="M4 16.500V20h3.500L18.200 9.300l-3.500-3.500zM20.700 6.800a1 1 0 0 0 0-1.400l-2.100-2.100a1 1 0 0 0-1.400 0l-1.500 1.500 3.500 3.500z"/></svg></i></button>
       <button id="rpm" aria-label="Girar a 33 revoluciones reales">33⅓</button>
     </div>
   </div>
@@ -198,6 +204,27 @@ dialog label b{display:block}.chico{font-size:15px;line-height:1.4;color:#4a5157
 @media(max-width:420px){.amigo{grid-template-columns:62px minmax(0,1fr) auto;gap:11px}.amigo .mini{width:62px}.amigo .n,.amigo .s{white-space:normal}.amigo .s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:17px}.amigo button{padding:0 13px}}
 dialog button:focus-visible,dialog input:focus-visible{outline-color:#0d5c8c}
 #bad{color:#a3231a;margin:0 0 10px}
+dialog h3{margin:0 0 6px;font-size:20px}dialog .t{margin:18px 0 8px;font-weight:700}
+dialog input.texto{font-family:inherit}
+.ancho{width:100%;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button[aria-pressed=true]{background:#1b2024;color:#fbfaf7}
+.cancion{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 14px;padding:12px 0;border-top:1px solid #dedad0}.cancion:first-child{border-top:0}
+.cancion>img{width:56px;height:56px;border-radius:5px;object-fit:cover;background:#dedad0}.cancion p{margin:0;overflow-wrap:anywhere}.cancion .n{font-size:14px;color:#4a5157}.cancion .n b{color:#1b2024}.cancion .n i{font-style:normal;font-weight:700;color:#a3231a}
+.cancion .s{font-weight:700;font-size:18px;line-height:1.25}.cancion .s a{color:inherit}.cancion .m{margin-top:6px;padding:8px 12px;border-radius:4px 14px 14px;background:#eceae4}.cancion .row{grid-column:2;margin-top:8px}.cancion .row button{padding:0 15px}
+#rsug{list-style:none;margin:10px 0 0;padding:3px;max-height:min(236px,34dvh);overflow:auto}
+#rsug button{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 12px;align-items:center;width:100%;text-align:left;padding:6px 10px 6px 6px;border-radius:9px;background:none}#rsug button[aria-pressed=true]{background:#1b2024;color:#fbfaf7}
+#rsug img{width:46px;height:46px;border-radius:4px;object-fit:cover;background:#dedad0}#rsug b,#rsug span span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rsug span span{font-size:15px;font-weight:400}
+#nsug:empty{display:none}
+.fija{position:sticky;bottom:-24px;margin:12px -24px -24px;padding:12px 24px 24px;background:linear-gradient(transparent,#fbfaf7 12px)}dialog h2:focus{outline:none}
+.mesa{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:center}
+#prueba{border-radius:12px;padding:12px;background:linear-gradient(120deg,var(--c1),var(--c2));transition:none}#pdisc{display:block;width:100%;aspect-ratio:1}
+.col{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+dialog input[type=color]{appearance:none;-webkit-appearance:none;flex:none;width:64px;height:44px;margin:0;padding:3px;border-radius:22px;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:18px}input[type=color]::-moz-color-swatch{border:0;border-radius:18px}
+dialog input[type=range]{border:0;background:none;padding:0;margin:0;height:32px;accent-color:#1b2024}
+#ideas{display:flex;flex-wrap:wrap;gap:8px}#ideas button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;position:relative;box-shadow:0 2px 6px rgb(0 0 0/.25),inset 0 0 0 1px rgb(0 0 0/.18)}#ideas button::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#fbfaf7;box-shadow:0 0 0 1px rgb(0 0 0/.15)}
+#ideas #azar{width:auto;padding:0 18px;border-radius:23px;box-shadow:none}#ideas #azar::after{content:none}
+@media(max-width:420px){.mesa{grid-template-columns:128px minmax(0,1fr);gap:14px}#prueba{padding:8px}}
 </style>
 <dialog id="dlg" aria-labelledby="dh">
   <h2 id="dh">Conectar Spotify</h2>
@@ -234,9 +261,12 @@ dialog button:focus-visible,dialog input:focus-visible{outline-color:#0d5c8c}
   <div id="sdentro">
     <ul id="gente"></ul>
     <p id="ssolo" class="chico" hidden>Aún no hay nadie más. Invita a tus amigos y aparecerán aquí cuando abran su tocadiscos.</p>
+    <button type="button" class="main ancho" id="sug">Sugerir una canción</button>
+    <p id="sfallo" role="status" hidden></p>
+    <div id="bsug" hidden><h3>Sugerencias</h3><ul id="lsug"></ul></div>
     <button type="button" class="sw" id="scomp" role="switch"><span><b>Enseñar lo que escucho</b><br><span class="chico" id="scompt"></span></span><i></i></button>
     <p class="chico" id="snota">Cada uno aparece mientras tiene el tocadiscos abierto. Después queda lo último que puso.</p>
-    <div class="row"><button type="button" class="main" id="sinv">Invitar</button><button type="button" id="ssale">Salir de la sala</button></div>
+    <div class="row"><button type="button" id="sinv">Invitar</button><button type="button" id="ssale">Salir de la sala</button></div>
   </div>
   <form id="screa">
     <p style="margin:0 0 18px"><label for="senl"><b>¿Te han pasado un enlace? Pégalo aquí</b></label><input id="senl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#sala=…"></p>
@@ -267,12 +297,38 @@ dialog button:focus-visible,dialog input:focus-visible{outline-color:#0d5c8c}
   <form id="sentra">
     <p id="sinvita" hidden></p>
     <label for="snom">Tu nombre, como quieres que lo vean</label><input id="snom" maxlength="24" autocomplete="given-name" form="sentra">
-    <p class="chico" style="margin:14px 0">Al entrar, das permiso para enseñar tu nombre, la canción que suena, su artista y su portada a quien tenga el enlace de la sala. Se cifra en tu dispositivo antes de enviarse. No se guarda un historial: solo lo último que has puesto. Se borra al dejar de compartir, al salir o al desconectar Spotify. Si no vuelves, lo borra tras dos días la próxima persona que abra la sala.</p>
+    <p class="chico" style="margin:14px 0">Al entrar, das permiso para enseñar tu nombre, la canción que suena, su artista y su portada a quien tenga el enlace de la sala. Se cifra en tu dispositivo antes de enviarse. No se guarda un historial: solo lo último que has puesto. Se borra al dejar de compartir, al salir o al desconectar Spotify. Si no vuelves, lo borra tras dos días la próxima persona que abra la sala. Las canciones que sugieras llevan tu nombre y se quitan a los cinco días, o antes si sales.</p>
     <p id="smal" role="alert" style="color:#a3231a" hidden></p>
     <div class="row"><button class="main" id="sgo">Entrar</button></div>
   </form>
   <p style="margin:10px 0 0;display:flex;align-items:center;justify-content:space-between"><button type="button" id="scierra">Cerrar</button><span class="chico" id="sver"></span></p>
 </dialog>
+
+<dialog id="dsug" aria-labelledby="gh">
+  <h2 id="gh" tabindex="-1" autofocus>Sugerir una canción</h2>
+  <input id="qsug" class="texto" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar una canción" placeholder="Busca una canción o un artista">
+  <ul id="rsug" aria-label="Canciones"></ul>
+  <p id="nsug" class="chico" role="status"></p>
+  <p class="t" id="pt">Para</p><div class="chips" id="para" role="group" aria-labelledby="pt"></div>
+  <p class="t"><label for="msug">Mensaje, si quieres</label></p><input id="msug" class="texto" maxlength="140" autocomplete="off" style="margin:0">
+  <p id="esug" role="alert" style="color:#a3231a" hidden></p>
+  <div class="row fija"><button type="button" class="main" id="envia">Enviar</button><button type="button" id="csug">Cerrar</button></div>
+</dialog>
+
+<dialog id="estudio" aria-labelledby="eh">
+  <h2 id="eh">Tu disco</h2>
+  <div class="mesa"><div id="prueba"><canvas id="pdisc" width="440" height="440" role="img" aria-label="Vista previa del disco"></canvas></div>
+    <div><label class="col">Color del disco<input type="color" id="ca"></label><label class="col" id="colb">Segundo color<input type="color" id="cb"></label></div></div>
+  <p class="t" id="dt">Dibujo</p>
+  <div class="chips" id="dibujos" role="group" aria-labelledby="dt"><button type="button" data-e="liso">Liso</button><button type="button" data-e="marmol">Mármol</button><button type="button" data-e="humo">Humo</button><button type="button" data-e="salpicado">Salpicado</button><button type="button" data-e="mitades">Mitades</button><button type="button" data-e="anillos">Anillos</button></div>
+  <p class="t"><label for="ct">Transparencia</label></p><input type="range" id="ct" min="0" max="100">
+  <p class="t" id="et">Etiqueta</p>
+  <div class="chips" role="group" aria-labelledby="et" style="align-items:center"><button type="button" id="lport">De la portada</button><button type="button" id="lcol">De un color</button><input type="color" id="cl" aria-label="Color de la etiqueta"></div>
+  <p class="t" id="it">Ideas</p><div id="ideas" role="group" aria-labelledby="it"></div>
+  <div class="row fija"><button type="button" class="main" id="elisto">Listo</button><button type="button" id="ecancela">Cancelar</button></div>
+</dialog>
+
+<div id="aviso" hidden><p id="avtxt" role="status"></p><button type="button" id="avver">Ver</button></div>
 
 <script>
 {
@@ -283,7 +339,7 @@ const mem = {
   del(k) { try { localStorage.removeItem("vinilo." + k) } catch {} },
 };
 
-const VERSION = 5;
+const VERSION = 6;
 /** Si en la web hay una versión más nueva, la carga. Así nadie se queda con una copia antigua. */
 let mirada = 0;
 async function alDia() {
@@ -347,30 +403,57 @@ function paintRoom(p) {
   root.style.setProperty("--lab", css(l));
 }
 
+/* ---------- Tu disco: colores elegidos a mano ---------- */
+const esHex = h => /^#[0-9a-f]{6}$/i.test(h ?? ""), deHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const DIBUJOS = ["liso", "marmol", "humo", "salpicado", "mitades", "anillos"];
+const disco = d => esHex(d?.a) && esHex(d.b) && DIBUJOS.includes(d.e) ? { a: d.a, b: d.b, e: d.e, t: Math.min(1, Math.max(0, Number(d.t) || 0)), l: esHex(d.l) ? d.l : null } : null;
+const IDEAS = [["Coral y crema", "#ff6b4a", "#ffe2b8", "marmol", .1], ["Océano", "#0b5fa8", "#7fe0e6", "humo", .35], ["Confeti", "#f7f3ea", "#e0379a", "salpicado", 0], ["Limón y negro", "#f4d925", "#17181a", "mitades", 0], ["Lava", "#17120f", "#ff5a1f", "salpicado", 0], ["Menta", "#8fe3bf", "#0f6b52", "marmol", .3], ["Uva", "#4b1f7a", "#d59bff", "anillos", .15], ["Hielo", "#cfeaf7", "#5fa9d6", "humo", .6]];
+let mio = disco(mem.get("disco", null)) ?? { a: IDEAS[0][1], b: IDEAS[0][2], e: IDEAS[0][3], t: IDEAS[0][4], l: null };
+/** El disco en pequeño, para los botones y para la sala. */
+function fondo({ a, b, e }) {
+  return e === "liso" ? `linear-gradient(${a},${a})` : e === "mitades" ? `linear-gradient(90deg,${a} 50%,${b} 50%)` : e === "anillos" ? `radial-gradient(circle closest-side,${a} 56%,${b} 58% 64%,${a} 66% 75%,${b} 77% 84%,${a} 86%)`
+    : e === "salpicado" ? `conic-gradient(${a} 0 9%,${b} 10% 13%,${a} 14% 31%,${b} 32% 38%,${a} 39% 58%,${b} 59% 61%,${a} 62% 79%,${b} 80% 85%,${a} 86%)` : `conic-gradient(${a},${b} 16%,${a} 34%,${b} 58%,${a} 80%,${b} 92%,${a})`;
+}
+/** Lo que ven los amigos de mi disco. El negro y el de la portada van como siempre. */
+const aspecto = () => fin === "mio" ? { a: mio.a, b: mio.b, e: mio.e } : fin === "humo" ? { a: "#b9bdbf", b: "#8d9396", e: "humo" } : undefined;
+function etiqueta() {
+  const l = fin === "mio" ? mio.l : null, st = root.style;
+  for (const [k, v] of [["--labm", l], ["--lab2", l], ["--lin", l && (lum(deHex(l)) > .3 ? "#1b2024" : "#fbfaf7")]]) v ? st.setProperty(k, v) : st.removeProperty(k);
+}
+
 /* ---------- El vinilo: se dibuja una vez por canción y luego solo gira ---------- */
 function press(seed) {
   let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const rnd = () => { h = Math.imul(h ^ h >>> 15, 2246822519) + 0x6d2b79f5 | 0; return ((h ^ h >>> 13) >>> 0) / 4294967296 };
   const g = $("wax").getContext("2d"), R = 500, T = Math.PI * 2;
   g.clearRect(0, 0, 1000, 1000); g.save(); g.translate(R, R); g.beginPath(); g.arc(0, 0, R, 0, T); g.clip();
-  const black = fin === "negro", base = fin === "color" ? accent : [205, 208, 209];
-  g.fillStyle = black ? "#111314" : `rgb(${base.join(" ")}/${fin === "color" ? .74 : .66})`; g.fillRect(-R, -R, 1000, 1000);
-  $("disc").style.setProperty("--glow", black ? "transparent" : fin === "color" ? `rgb(${accent.join(" ")}/.5)` : "rgb(255 255 255/.16)");
-  if (fin === "color") { // mármol con el segundo color de la portada
+  const m = fin === "mio" ? mio : null, base = m ? deHex(m.a) : fin === "color" ? accent : [205, 208, 209], otro = m ? deHex(m.b) : second, black = fin === "negro" || !!m && lum(base) < .06 && m.t < .5, solido = m ? 1 - m.t * .78 : 1;
+  g.fillStyle = m ? `rgb(${base.join(" ")}/${solido})` : black ? "#111314" : `rgb(${base.join(" ")}/${fin === "color" ? .74 : .66})`; g.fillRect(-R, -R, 1000, 1000);
+  if (m?.e === "mitades") { // dos vertidos que se tocan en el centro
+    g.save(); g.beginPath(); g.moveTo(0, -R); for (let y = -R; y <= R; y += 10) g.lineTo(Math.sin(y / 74) * 9 + Math.sin(y / 31) * 4, y); g.lineTo(R, R); g.lineTo(R, -R); g.closePath(); g.clip();
+    g.clearRect(-R, -R, 1000, 1000); g.fillStyle = `rgb(${otro.join(" ")}/${solido})`; g.fillRect(-R, -R, 1000, 1000); g.restore();
+  }
+  if (m?.e === "anillos") for (const [q, w] of [[256, 14], [300, 30], [352, 10], [392, 34], [436, 12], [474, 24]]) { g.beginPath(); g.arc(0, 0, q, 0, T); g.lineWidth = w; g.strokeStyle = `rgb(${otro.join(" ")}/${.35 + solido * .6})`; g.stroke() }
+  if (m?.e === "salpicado") for (let i = 0; i < 210; i++) { // gotas lanzadas desde el centro: cuanto más lejos, más estiradas
+    const a = rnd() * T, q = 180 + rnd() ** .7 * 310, w = 1.5 + rnd() ** 3 * 17, l = w * (1 + rnd() * (q - 140) / 60);
+    g.fillStyle = `rgb(${otro.join(" ")}/${.45 + solido * .5})`; g.beginPath(); g.ellipse(Math.cos(a) * q, Math.sin(a) * q, l, w, a, 0, T); g.fill();
+  }
+  $("disc").style.setProperty("--glow", m ? `rgb(${base.join(" ")}/.5)` : black ? "transparent" : fin === "color" ? `rgb(${accent.join(" ")}/.5)` : "rgb(255 255 255/.16)");
+  if (fin === "color" || m?.e === "marmol") { // mármol con el segundo color
     for (let i = 0; i < 150; i++) {
       const a = rnd() * T, r = 150 + rnd() * 330, w = .5 + rnd() * 1.4;
-      g.strokeStyle = `rgb(${second.join(" ")}/${.02 + rnd() ** 2 * .13})`; g.lineWidth = 8 + rnd() * 46; g.lineCap = "round";
+      g.strokeStyle = `rgb(${otro.join(" ")}/${(.02 + rnd() ** 2 * .13) * (m ? 1.9 : 1)})`; g.lineWidth = 8 + rnd() * 46; g.lineCap = "round";
       g.beginPath(); for (let k = 0; k <= 24; k++) { const t = k / 24, q = r + Math.sin(t * 5 + i) * 22; g.lineTo(Math.cos(a + t * w) * q, Math.sin(a + t * w) * q) } g.stroke();
     }
   }
   const v = g.createRadialGradient(0, 0, 170, 0, 0, R); v.addColorStop(0, "rgb(0 0 0/.16)"); v.addColorStop(.3, "rgb(0 0 0/0)"); v.addColorStop(.86, "rgb(255 255 255/.07)"); v.addColorStop(1, "rgb(0 0 0/.14)");
   g.fillStyle = v; g.fillRect(-R, -R, 1000, 1000);
-  if (!black) { // vetas de humo
-    const dark = fin === "color" ? mix(base, [0, 0, 0], .7) : [34, 38, 41];
+  if (m ? m.e === "humo" : !black) { // vetas de humo
+    const dark = m ? otro : fin === "color" ? mix(base, [0, 0, 0], .7) : [34, 38, 41];
     g.lineCap = "round";
     const hair = (a, r, l, bend, w, al) => {
       const q = (d, t) => [Math.cos(a + t) * (r + d), Math.sin(a + t) * (r + d)];
-      g.strokeStyle = `rgb(${dark.join(" ")}/${al})`; g.lineWidth = w;
+      g.strokeStyle = `rgb(${dark.join(" ")}/${m ? Math.min(1, al * 1.8) : al})`; g.lineWidth = w;
       g.beginPath(); g.moveTo(...q(0, 0)); g.bezierCurveTo(...q(l * .35, bend * .3), ...q(l * .7, bend * .2), ...q(l, bend)); g.stroke();
     };
     for (let i = 0; i < 46; i++) hair(rnd() * T, 150 + rnd() * 200, 90 + rnd() * 160, (rnd() - .5) * .5, 14 + rnd() * 34, .012 + rnd() * .025);
@@ -382,8 +465,8 @@ function press(seed) {
   }
   for (let r = 235; r < 488; r += 2.6) { g.beginPath(); g.arc(0, 0, r, 0, T); g.lineWidth = .8; g.strokeStyle = black ? `rgb(255 255 255/${.04 + rnd() * .07})` : `rgb(0 0 0/${.02 + rnd() * .055})`; g.stroke() }
   for (const r of [232, 291, 352, 408, 490]) { g.beginPath(); g.arc(0, 0, r, 0, T); g.lineWidth = 2; g.strokeStyle = black ? "rgb(255 255 255/.16)" : "rgb(255 255 255/.4)"; g.stroke() }
-  g.beginPath(); g.arc(0, 0, 497, 0, T); g.lineWidth = 6; g.strokeStyle = black ? "#2a2d2f" : "rgb(255 255 255/.45)"; g.stroke();
-  g.restore();
+  g.beginPath(); g.arc(0, 0, 497, 0, T); g.lineWidth = 6; g.strokeStyle = m ? "rgb(255 255 255/.3)" : black ? "#2a2d2f" : "rgb(255 255 255/.45)"; g.stroke();
+  g.restore(); if ($("estudio").open) prueba();
 }
 
 /* ---------- Brazo: la aguja recorre el surco según lo que lleva sonando ----------
@@ -626,11 +709,43 @@ function sleeve(out, now) {
 }
 $("sleeve").onclick = () => { if (!moving) sleeve(!$("stage").classList.contains("out")) };
 function look() {
+  $("mio").firstElementChild.style.setProperty("--w", mem.get("disco", null) ? fondo(mio) : "conic-gradient(#ff5a4a,#f7c52f,#38b56a,#2c8fe0,#9b4fd8,#ff5a4a)"); etiqueta();
   for (const b of document.querySelectorAll("[data-fin]")) b.setAttribute("aria-pressed", b.dataset.fin === fin);
   $("rpm").setAttribute("aria-pressed", real); $("spin").style.setProperty("--turn", real ? "1.8s" : "6s");
 }
-for (const b of document.querySelectorAll("[data-fin]")) b.onclick = () => { fin = b.dataset.fin; mem.set("acabado", fin); look(); if (S.track) press(S.track.id) };
+for (const b of document.querySelectorAll("[data-fin]:not(#mio)")) b.onclick = () => { fin = b.dataset.fin; mem.set("acabado", fin); look(); if (S.track) press(S.track.id) };
 $("rpm").onclick = () => { real = !real; mem.set("rpm", real); look() };
+
+/* ---------- Estudio: elegir los colores viendo cómo queda ---------- */
+const otroHex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+let antesDe = null, pinta = 0;
+function prueba() {
+  const g = $("pdisc").getContext("2d"), l = mio.l ?? otroHex((root.style.getPropertyValue("--lab").match(/\d+/g) ?? [223, 229, 232]).map(Number)); g.clearRect(0, 0, 440, 440); g.drawImage($("wax"), 0, 0, 440, 440);
+  const sector = (c, a, b, q) => { g.fillStyle = c; g.beginPath(); g.arc(220, 220, q, a, b); g.fill() };
+  sector("#22282c", 0, 7, 101); sector(l, 0, 7, 99); if (!mio.l) sector("#fbfaf7", 0, Math.PI, 99); sector("#fbfaf7", 0, 7, 13); sector("#5d6467", 0, 7, 6);
+}
+function cambia(d) {
+  mio = disco({ ...mio, ...d }) ?? mio; fin = "mio"; mandos(); etiqueta();
+  cancelAnimationFrame(pinta); pinta = requestAnimationFrame(() => press(S.track?.id ?? "disco"));
+}
+function mandos() {
+  $("ca").value = mio.a; $("cb").value = mio.b; $("ct").value = mio.t * 100; $("colb").hidden = mio.e === "liso"; $("cl").hidden = !mio.l; if (mio.l) $("cl").value = mio.l;
+  $("lport").setAttribute("aria-pressed", !mio.l); $("lcol").setAttribute("aria-pressed", !!mio.l);
+  for (const b of $("dibujos").children) b.setAttribute("aria-pressed", b.dataset.e === mio.e);
+}
+$("mio").onclick = () => { antesDe = { fin, mio }; $("estudio").showModal(); cambia({}) };
+$("ca").oninput = e => cambia({ a: e.target.value }); $("cb").oninput = e => cambia({ b: e.target.value }); $("cl").oninput = e => cambia({ l: e.target.value }); $("ct").oninput = e => cambia({ t: e.target.value / 100 });
+$("dibujos").onclick = e => { const x = e.target.dataset.e; if (x) cambia({ e: x }) };
+$("lport").onclick = () => cambia({ l: null }); $("lcol").onclick = () => cambia({ l: mio.l ?? mio.b });
+$("ideas").append(...IDEAS.map(([n, a, b, e, t]) => { const x = document.createElement("button"); x.type = "button"; x.title = n; x.setAttribute("aria-label", n); x.style.background = fondo({ a, b, e }); x.onclick = () => cambia({ a, b, e, t }); return x }));
+{
+  const x = document.createElement("button"); x.type = "button"; x.id = "azar"; x.textContent = "Al azar"; $("ideas").append(x);
+  const tono = (h, s, l) => otroHex([0, 8, 4].map(n => { const k = (n + h / 30) % 12; return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))) }));
+  x.onclick = () => { const h = Math.random() * 360, claro = Math.random() < .5, z = [60, 150, 180, 210][Math.random() * 4 | 0]; cambia({ a: tono(h, .8, claro ? .68 : .36), b: tono((h + z) % 360, .8, claro ? .32 : .75), e: DIBUJOS[1 + Math.random() * 5 | 0], t: Math.random() * .4 }) };
+}
+$("elisto").onclick = () => { mem.set("disco", mio); mem.set("acabado", fin); antesDe = null; $("estudio").close(); look(); cuenta() };
+$("ecancela").onclick = () => $("estudio").close();
+$("estudio").addEventListener("close", () => { if (!antesDe) return; ({ fin, mio } = antesDe); antesDe = null; look(); if (S.track) press(S.track.id) });
 
 let lock = null;
 const awake = async () => { try { lock = await navigator.wakeLock?.request("screen") } catch {} };
@@ -644,7 +759,7 @@ $("solo").onclick = e => { e.stopPropagation(); solo(true) };
 $("app").addEventListener("click", e => { if (body.classList.contains("solo") && !e.target.closest("#sleeve,#disc,#solo,#grip")) solo(false) });
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) body.classList.remove("solo") });
 addEventListener("keydown", e => {
-  if ($("dlg").open || $("inv").open || $("sala").open || e.target.matches("input") || e.metaKey || e.ctrlKey) return;
+  if (document.querySelector("dialog[open]") || e.target.matches("input") || e.metaKey || e.ctrlKey) return;
   if (e.key === " " && !e.target.closest("button,a")) { e.preventDefault(); toggle() }
   else if (e.key === "ArrowRight") swap(1); else if (e.key === "ArrowLeft") swap(-1);
   else if (e.key === "f") solo(!body.classList.contains("solo")); else if (e.key === "Escape") solo(false);
@@ -658,7 +773,7 @@ const direccion = () => { const i = mem.get("invitacion", null); history.replace
    Cada persona escribe en una base de datos de Firebase lo que suena en su tocadiscos, y las demás lo reciben al momento.
    El enlace lleva un secreto. De él salen el nombre de la sala y la clave de cifrado (AES-GCM), así que ni Google ni nadie
    sin el enlace puede leer qué se escucha. Va detrás de «#», que los navegadores no envían al servidor. */
-const SALA = { id: null, clave: null, flujo: null, gente: new Map(), crudo: {}, desfase: 0, ultimo: null, espera: 0, mal: "" };
+const SALA = { id: null, clave: null, flujo: null, gente: new Map(), crudo: {}, buzon: null, flujoB: null, sug: new Map(), avisadas: new Set(), desfase: 0, ultimo: null, espera: 0, mal: "" };
 const sala = () => mem.get("sala", null), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 const deB64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 const resumen = t => crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
@@ -674,21 +789,22 @@ async function quien() {
   const x = sala(), antes = SALA.yo; if (x && SALA.clave && antes !== await miId(x.s)) { callo(); await prepara(x); cuenta(true) }
 }
 const miId = async c => { const q = mem.get("spot", null); return q ? hex(await resumen(`yo:${q.id}:${c}`)).slice(0, 16) : yo().id };
-async function prepara(x) { SALA.yo = await miId(x.s); SALA.id = hex(await resumen("sala:" + x.s)).slice(0, 32); SALA.clave = await crypto.subtle.importKey("raw", await resumen("clave:" + x.s), "AES-GCM", false, ["encrypt", "decrypt"]); SALA.base = x.u }
+async function prepara(x) { SALA.yo = await miId(x.s); SALA.id = hex(await resumen("sala:" + x.s)).slice(0, 32); SALA.buzon = hex(await resumen("buzon:" + x.s)).slice(0, 32); SALA.clave = await crypto.subtle.importKey("raw", await resumen("clave:" + x.s), "AES-GCM", false, ["encrypt", "decrypt"]); SALA.base = x.u }
 const ruta = q => `${SALA.base}/salas/${SALA.id}${q ? "/" + q : ""}.json`;
-async function escribe(o) {
-  const r = await fetch(ruta(SALA.yo), { method: "PUT", body: JSON.stringify({ c: await cifra(o), t: { ".sv": "timestamp" } }) });
+const rutaB = q => `${SALA.base}/salas/${SALA.buzon}${q ? "/" + q : ""}.json`; // las sugerencias van aparte, con las mismas reglas
+async function escribe(o, a = ruta(SALA.yo)) {
+  const r = await fetch(a, { method: "PUT", body: JSON.stringify({ c: await cifra(o), t: { ".sv": "timestamp" } }) });
   if (!r.ok) { let c; try { c = (await r.json()).correctUrl } catch {} throw Object.assign(new Error("sala " + r.status), { status: r.status, buena: c }) }
 }
 /** Lo que suena ahora, sin nada más que lo que se enseña. */
 function ficha() {
   const t = S.live && S.track && !S.track.id.startsWith("demo") ? S.track : null;
-  return { n: yo().n, ...(t && { s: t.name.slice(0, 120), a: t.artist.slice(0, 120), g: t.mid, u: t.uri, d: Math.round(t.dur), p: Math.round(pos()), y: S.playing }) };
+  return { n: yo().n, v: aspecto(), ...(t && { s: t.name.slice(0, 120), a: t.artist.slice(0, 120), g: t.mid, u: t.uri, d: Math.round(t.dur), p: Math.round(pos()), y: S.playing }) };
 }
 /** Avisa a la sala solo cuando cambia algo: canción, pausa o un salto en la canción. */
 async function cuenta(ya) {
   if (!SALA.clave || !comparto() || !S.live) return;
-  const f = ficha(), l = SALA.ultimo, cero = Date.now() - f.p, nuevo = !l || l.u !== f.u || l.y !== f.y || l.n !== f.n || Math.abs(f.y ? cero - l.cero : f.p - l.p) > 5000;
+  const f = ficha(), l = SALA.ultimo, cero = Date.now() - f.p, nuevo = !l || l.u !== f.u || l.y !== f.y || l.n !== f.n || JSON.stringify(l.v) !== JSON.stringify(f.v) || Math.abs(f.y ? cero - l.cero : f.p - l.p) > 5000;
   if (!ya && (!nuevo || Date.now() < SALA.espera)) return;
   SALA.ultimo = { ...f, cero }; SALA.espera = Date.now() + 1500;
   try { await escribe(f); SALA.mal = "" } catch (e) { SALA.ultimo = null; SALA.espera = Date.now() + 20000; SALA.mal = e.status === 401 ? "La base de datos no deja escribir. Revisa que las reglas estén publicadas." : "Ahora mismo no llego a la sala. Lo intento de nuevo." }
@@ -705,7 +821,7 @@ async function lee(id, x) {
   try { const f = await descifra(x.c); if (SALA.crudo[id] === x) SALA.gente.set(id, { ...f, t: x.t }) } catch { SALA.gente.delete(id) } // alguien sin la clave: no cuenta
 }
 function escucha() {
-  SALA.flujo?.close(); if (!SALA.clave) return;
+  SALA.flujo?.close(); if (!SALA.clave) return; escuchaB();
   const f = SALA.flujo = new EventSource(ruta());
   const llega = async (e, parche) => {
     if (SALA.flujo !== f) return; const { path, data } = JSON.parse(e.data) ?? {}, k = path.split("/").filter(Boolean);
@@ -717,7 +833,25 @@ function escucha() {
   f.addEventListener("cancel", () => { f.close(); SALA.mal = "La base de datos no deja leer. Revisa que las reglas estén publicadas."; pintaSala() });
   f.onerror = () => { if (f.readyState === 2 && SALA.flujo === f) setTimeout(() => { if (SALA.flujo === f && !document.hidden) escucha() }, 6000) };
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && SALA.clave && SALA.flujo?.readyState !== 1) escucha() });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && SALA.clave && (SALA.flujo?.readyState !== 1 || SALA.flujoB?.readyState !== 1)) escucha() });
+/** Las sugerencias: cada una es una ficha cifrada con quién la manda, para quién es y la canción. */
+function escuchaB() {
+  SALA.flujoB?.close(); const f = SALA.flujoB = new EventSource(rutaB()); let crudo = {}, vez = 0;
+  const llega = async (e, parche) => {
+    if (SALA.flujoB !== f) return; const { path, data } = JSON.parse(e.data) ?? {}, k = path.split("/").filter(Boolean), v = ++vez;
+    if (!k.length) crudo = { ...(parche ? crudo : {}), ...data }; else if (k.length > 1) crudo[k[0]] = { ...crudo[k[0]], [k[1]]: data }; else if (data) crudo[k[0]] = parche ? { ...crudo[k[0]], ...data } : data; else delete crudo[k[0]];
+    const m = new Map();
+    for (const [id, x] of Object.entries(crudo)) {
+      if (!x?.c) continue; if (Date.now() + SALA.desfase - x.t > 5 * 864e5) { fetch(rutaB(id), { method: "DELETE" }).catch(() => {}); continue }
+      try { const o = await descifra(x.c); if (typeof o.s === "string" && cancion(o.u)) m.set(id, { ...o, id, t: x.t }) } catch {}
+    }
+    if (v === vez && SALA.flujoB === f) { SALA.sug = m; avisa(); pintaSala() }
+  };
+  f.addEventListener("put", e => llega(e, false)); f.addEventListener("patch", e => llega(e, true));
+  f.onerror = () => { if (f.readyState === 2 && SALA.flujoB === f) setTimeout(() => { if (SALA.flujoB === f && !document.hidden) escuchaB() }, 6000) };
+}
+/** Retira lo que he sugerido, al salir de la sala o al desconectar Spotify. */
+function retira() { if (SALA.clave) for (const f of SALA.sug.values()) if (f.de === SALA.yo) fetch(rutaB(f.id), { method: "DELETE", keepalive: true }).catch(() => {}) }
 
 /* Lo que se ve */
 const hace = ms => { const m = Math.round(ms / 60000); return m < 2 ? "hace un momento" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : m < 2880 ? "ayer" : "hace días" };
@@ -725,11 +859,13 @@ const hace = ms => { const m = Math.round(ms / 60000); return m < 2 ? "hace un m
 function como(f) { const dt = Date.now() + SALA.desfase - f.t; if (!f.s) return { va: false, txt: "en la sala, sin música" }; if (f.y && dt < f.d - f.p + 15000) return { va: true, txt: "sonando ahora", p: Math.min(1, (f.p + Math.max(0, dt)) / f.d) }; return { va: false, txt: f.y ? "lo puso " + hace(dt - (f.d - f.p)) : "en pausa, " + hace(dt), p: f.y ? 1 : f.p / f.d } }
 const segura = g => framed || /^https:\/\/[a-z0-9-]+\.(scdn\.co|spotifycdn\.com)\//.test(g ?? "") ? g : null;
 const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k.filter(x => x != null)); return e };
-function mini(f, va) { const m = el("span", "mini" + (va ? " va" : "")), g = segura(f.g); if (g) { const i = el("img"); i.alt = ""; i.src = g; m.append(i) } return m }
+const cancion = u => /^spotify:(track|episode):(\w{22})$/.exec(u ?? "");
+const SURCOS = "radial-gradient(circle,transparent 45%,rgb(0 0 0/.16) 46% 47.5%,transparent 48.5% 57%,rgb(255 255 255/.2) 58% 59.5%,transparent 60.5%)";
+function mini(f, va) { const m = el("span", "mini" + (va ? " va" : "")), g = segura(f.g), v = disco(f.v); if (v) m.style.background = SURCOS + "," + fondo(v); if (g) { const i = el("img"); i.alt = ""; i.src = g; m.append(i) } return m }
 const orden = () => [...SALA.gente.entries()].map(([id, f]) => ({ id, f, c: como(f) })).sort((a, b) => b.c.va - a.c.va || b.f.t - a.f.t);
 let firma = "";
 function pintaSala() {
-  const l = orden(), van = l.filter(x => x.c.va), dentro = framed || !!sala(), sig = JSON.stringify([l.map(x => [x.id, x.f.n, x.f.s, x.c.va]), dentro, S.live]);
+  const l = orden(), van = l.filter(x => x.c.va), dentro = framed || !!sala(), sig = JSON.stringify([l.map(x => [x.id, x.f.n, x.f.s, x.c.va, x.f.v]), dentro, S.live]);
   if (sig !== firma) {
     firma = sig;
     const icono = pintaSala.icono ??= $("pila").firstElementChild;
@@ -739,13 +875,79 @@ function pintaSala() {
     $("gente").replaceChildren(...l.map(({ id, f, c }) => {
       const n = el("p", "n", el("b", "", f.n || "Alguien"), " · ", el("span")), caja = el("div", "", n, el("p", "s", f.s ?? "Sin música"), f.s ? el("p", "", f.a) : null, f.s ? el("div", "b") : null), li = el("li", "amigo", mini(f, c.va), caja);
       li.dataset.id = id;
-      if (f.s && (S.live || framed) && (framed || /^spotify:(track|episode):\w{22}$/.test(f.u ?? ""))) { const b = el("button", "", "Poner"); b.type = "button"; b.setAttribute("aria-label", `Poner ${f.s} en mi tocadiscos`); b.onclick = () => ponDe(f); li.append(b) }
+      if (f.s && (S.live || framed) && (framed || cancion(f.u))) { const b = el("button", "", "Poner"); b.type = "button"; b.setAttribute("aria-label", `Poner ${f.s} en mi tocadiscos`); b.onclick = () => ponDe(f); li.append(b) }
       return li;
     }));
   }
   for (const li of $("gente").children) { const f = SALA.gente.get(li.dataset.id); if (!f) continue; const c = como(f); li.querySelector(".n span").textContent = c.txt; li.querySelector(".b")?.style.setProperty("--p", (c.p ?? 0) * 100 + "%") }
+  pintaSug();
   $("ssolo").hidden = l.length > 0; $("scomp").setAttribute("aria-checked", framed || comparto()); $("scompt").textContent = SALA.mal || (!S.live && !framed ? "Conecta tu Spotify para que te vean" : framed || comparto() ? `Te ven como ${framed ? "Dani" : yo().n}` : "Nadie ve lo que pones");
 }
+/* Sugerencias de canciones */
+const ocultas = () => mem.get("ocultas", []), paraMi = f => f.de !== SALA.yo && (!f.para || f.para === SALA.yo) && !ocultas().includes(f.id);
+const nombre = id => SALA.gente.get(id)?.n || "un amigo";
+let firmaS = "", corte = 0, avisoT = 0;
+function pintaSug() {
+  const vistas = mem.get("vistas", 0), abierta = $("sala").open && !$("sdentro").hidden, todas = [...SALA.sug.values()].filter(f => paraMi(f) || f.de === SALA.yo).sort((a, b) => b.t - a.t).slice(0, 30), nuevas = todas.filter(f => f.t > vistas && f.de !== SALA.yo);
+  if (abierta && nuevas.length) mem.set("vistas", nuevas[0].t);
+  const n = abierta ? 0 : nuevas.length; $("globo").hidden = !n; $("globo").textContent = n; if (n) $("friends").setAttribute("aria-label", `Amigos, ${n} ${n > 1 ? "sugerencias nuevas" : "sugerencia nueva"}`);
+  $("bsug").hidden = !todas.length; const cuando = f => hace(Date.now() + SALA.desfase - f.t), sig = JSON.stringify([todas.map(f => [f.id, cuando(f), nombre(f.para), f.t > corte]), S.live]);
+  if (sig === firmaS) return; firmaS = sig;
+  $("lsug").replaceChildren(...todas.map(f => {
+    const mia = f.de === SALA.yo, c = cancion(f.u), g = segura(f.g), i = el("img"); i.alt = ""; if (g) i.src = g;
+    const boton = (t, h) => { const b = el("button", "", t); b.type = "button"; b.setAttribute("aria-label", `${t}: ${f.s}`); b.onclick = () => h(b); return b };
+    let s = el("span", "", f.s); if (c) { s = el("a", "", f.s); s.href = `https://open.spotify.com/${c[1]}/${c[2]}`; s.target = "_blank"; s.rel = "noopener"; s.title = "Abrir en Spotify" }
+    return el("li", "cancion", i, el("div", "", el("p", "n", el("b", "", mia ? "Tú" : f.n || "Alguien"), ` · ${mia ? "para " + (f.para ? nombre(f.para) : "todos") : f.para ? "para ti" : "para todos"} · ${cuando(f)}`, !mia && f.t > corte ? el("i", "", " · Nueva") : null), el("p", "s", s), el("p", "", f.a), f.m ? el("p", "m", f.m) : null),
+      el("div", "row", ...(mia || !(S.live || framed) ? [] : [boton("Poner", () => ponDe(f)), boton("A la cola", b => encola(f, b))]), boton("Quitar", () => quita(f))));
+  }));
+}
+/** Un cartel pequeño cuando llega una sugerencia con la app abierta. */
+function avisa() {
+  const v = mem.get("vistas", 0), l = [...SALA.sug.values()].filter(f => paraMi(f) && f.t > v && !SALA.avisadas.has(f.id)); for (const f of l) SALA.avisadas.add(f.id);
+  if (!l.length || document.querySelector("dialog[open]")) return;
+  $("avtxt").textContent = l.length > 1 ? `Tienes ${l.length} sugerencias nuevas` : `${l[0].n || "Un amigo"} te sugiere «${l[0].s}»`; $("aviso").hidden = false; clearTimeout(avisoT); avisoT = setTimeout(() => $("aviso").hidden = true, 9000);
+}
+$("avver").onclick = () => { $("aviso").hidden = true; abreSala(); $("bsug").scrollIntoView({ block: "start" }) };
+const dice = (t, mal) => { $("sfallo").textContent = t; $("sfallo").style.color = mal ? "#a3231a" : "#1f6b3a"; $("sfallo").hidden = !t };
+async function encola(f, b) {
+  if (!framed) { b.disabled = true; const ok = await order("/me/player/queue?uri=" + encodeURIComponent(f.u), "POST"); b.disabled = false; await wait(30); if (!ok) return dice($("note").textContent, true) }
+  dice(""); b.textContent = "En la cola"; setTimeout(() => b.textContent = "A la cola", 2500);
+}
+async function quita(f) {
+  if (!framed && (f.de === SALA.yo || f.para)) { try { const r = await fetch(rutaB(f.id), { method: "DELETE" }); if (!r.ok) throw 0 } catch { return dice("No se ha podido quitar. Prueba otra vez.", true) } }
+  else mem.set("ocultas", [...ocultas().filter(i => SALA.sug.has(i)), f.id]);
+  dice(""); if (f.de === SALA.yo || f.para) SALA.sug.delete(f.id); pintaSala();
+}
+let elegida = null, destino = "", busca = 0, vezB = 0;
+function listaSug(l, txt = "") {
+  $("nsug").textContent = txt; if (!l.some(t => t.id === elegida?.id)) elegida = null;
+  $("rsug").replaceChildren(...l.map(t => {
+    const b = el("button"), i = el("img"); b.type = "button"; i.alt = ""; if (t.small) i.src = t.small; b.append(i, el("span", "", el("b", "", t.name), el("span", "", t.artist))); b.setAttribute("aria-pressed", t.id === elegida?.id);
+    b.onclick = () => { elegida = t; for (const x of $("rsug").querySelectorAll("button")) x.setAttribute("aria-pressed", x === b); $("esug").hidden = true }; return el("li", "", b);
+  }));
+}
+const recientes = () => { const v = new Set(); return [S.track, ...S.list].filter(t => t && (framed || cancion(t.uri)) && !v.has(t.id) && v.add(t.id)).slice(0, 12) };
+async function buscaSug() {
+  const q = $("qsug").value.trim(), v = ++vezB; if (!q) return listaSug(recientes(), "Lo que suena y lo último que has oído.");
+  if (framed) return listaSug(demo.filter(t => (t.name + t.artist).toLowerCase().includes(q.toLowerCase())), "En la muestra solo se busca entre estos discos inventados.");
+  try { const r = await api("/search?type=track&limit=10&q=" + encodeURIComponent(q)); if (v !== vezB) return; const l = (r?.tracks?.items ?? []).map(track).filter(t => t && cancion(t.uri)); listaSug(l, l.length ? "" : "No he encontrado nada con ese nombre.") }
+  catch (e) { if (v === vezB) listaSug([], e.status === 429 ? "Spotify pide una pausa. Espera unos segundos y prueba otra vez." : "No he podido buscar en Spotify. Prueba otra vez.") }
+}
+$("qsug").oninput = () => { clearTimeout(busca); busca = setTimeout(buscaSug, 350) };
+$("sug").onclick = () => {
+  if (!S.live && !framed) return dice("Conecta tu Spotify para sugerir canciones.", true); dice("");
+  $("qsug").value = $("msug").value = ""; $("esug").hidden = true; elegida = recientes()[0] ?? null; buscaSug(); if (!SALA.gente.has(destino)) destino = "";
+  $("para").replaceChildren(...[["", "Todos"], ...[...SALA.gente].map(([id, f]) => [id, f.n || "Alguien"])].map(([id, n]) => { const b = el("button", "", n); b.type = "button"; b.setAttribute("aria-pressed", id === destino); b.onclick = () => { destino = id; for (const x of $("para").children) x.setAttribute("aria-pressed", x === b) }; return b }));
+  $("dsug").showModal();
+};
+$("csug").onclick = () => $("dsug").close();
+$("envia").onclick = async () => {
+  const mal = t => { $("esug").textContent = t; $("esug").hidden = false }, t = elegida; if (!t) return mal("Elige una canción de la lista.");
+  const id = hex(crypto.getRandomValues(new Uint8Array(8))), o = { de: SALA.yo, n: yo().n, para: destino, s: t.name.slice(0, 100), a: t.artist.slice(0, 100), g: segura(t.mid ?? t.img) ?? undefined, u: t.uri, d: Math.round(t.dur), m: $("msug").value.trim().slice(0, 140) };
+  $("envia").disabled = true;
+  try { if (!framed) await escribe(o, rutaB(id)); SALA.sug.set(id, { ...o, id, t: Date.now() + SALA.desfase }); $("dsug").close(); dice(`Enviada a ${o.para ? nombre(o.para) : "todos"}.`); pintaSala() }
+  catch { mal("No se ha podido enviar. Revisa tu conexión y prueba otra vez.") } finally { $("envia").disabled = false }
+};
 async function ponDe(f) {
   $("sala").close();
   if (framed) { const t = demo.find(x => x.name === f.s); if (t) put(t); return }
@@ -757,7 +959,7 @@ function abreSala() {
   $("sdentro").hidden = !dentro; $("screa").hidden = dentro || !!inv; $("sentra").hidden = dentro; $("smal").hidden = true;
   $("ssale").hidden = $("sinv").hidden = framed; if (framed) $("snota").textContent = "Muestra con amigos y canciones inventados. En tu web saldrán los de verdad.";
   $("sinvita").hidden = !inv; $("sinvita").textContent = "Paso 2 de 2. Es una sala privada para ver entre amigos qué está escuchando cada uno." + (sala() && inv ? " Al entrar, saldrás de la sala en la que estás ahora." : "") + (S.live ? "" : " Después conecta tu Spotify con el botón de arriba.");
-  $("sgo").textContent = inv ? "Entrar y compartir" : "Crear la sala"; if (!dentro) $("snom").value ||= yo().n || mem.get("spot", null)?.n || ""; $("sver").textContent = "Versión " + VERSION; firma = ""; pintaSala(); if (!$("sala").open) $("sala").showModal();
+  $("sgo").textContent = inv ? "Entrar y compartir" : "Crear la sala"; if (!dentro) $("snom").value ||= yo().n || mem.get("spot", null)?.n || ""; $("sver").textContent = "Versión " + VERSION; firma = firmaS = ""; if (!$("sala").open) { corte = mem.get("vistas", 0); dice(""); $("aviso").hidden = true; $("sala").showModal() } pintaSala();
 }
 $("friends").onclick = abreSala; $("scierra").onclick = () => { const i = mem.get("invitacion", null); if (i) mem.set("noinv", i.s); mem.del("invitacion"); direccion(); $("sala").close() };
 $("copyr").onclick = () => copied($("copyr"), $("reglas").value, $("reglas"));
@@ -774,16 +976,16 @@ $("sentra").onsubmit = async e => {
   if (!esBase(x.u)) return mal("La dirección debe empezar por https:// y acabar en firebasedatabase.app o firebaseio.com."); if (!n) return mal("Escribe tu nombre.");
   $("sgo").disabled = true; const antes = sala();
   try {
-    if (antes && antes.s !== x.s) await callo();
+    if (antes && antes.s !== x.s) { retira(); await callo() }
     mem.set("yo", { ...yo(), n }); await quien(); await prepara(x);
     try { await escribe(ficha()) } catch (e) { const c = (e.buena ?? "").replace(/\/+$/, ""); if (!esBase(c)) throw e; x.u = c; await prepara(x); await escribe(ficha()) } // si la región no era esa, Firebase dice cuál es
-    mem.set("sala", x); mem.set("comparto", true); mem.del("invitacion"); SALA.mal = ""; SALA.gente.clear(); direccion(); escucha(); if (!S.live) callo(); abreSala();
+    mem.set("sala", x); mem.set("comparto", true); mem.del("invitacion"); SALA.mal = ""; SALA.gente.clear(); SALA.sug.clear(); direccion(); escucha(); if (!S.live) callo(); abreSala();
   } catch (err) { if (antes) prepara(antes); else SALA.clave = null; mal(err.status === 401 ? "La base de datos no deja escribir. Revisa que hayas pegado las reglas y pulsado «Publish»." : "No he podido llegar a esa base de datos. Revisa la dirección y tu conexión.") }
   finally { $("sgo").disabled = false }
 };
 $("scomp").onclick = () => { if (framed) return; const on = !comparto(); mem.set("comparto", on); if (on) cuenta(true); else callo(); pintaSala() };
 $("sinv").onclick = () => { $("sala").close(); $("share").onclick() };
-$("ssale").onclick = () => { mem.set("noinv", sala()?.s ?? ""); SALA.flujo?.close(); SALA.flujo = null; callo(); SALA.clave = null; SALA.gente.clear(); SALA.crudo = {}; mem.del("sala"); direccion(); $("sala").close(); pintaSala() };
+$("ssale").onclick = () => { mem.set("noinv", sala()?.s ?? ""); SALA.flujo?.close(); SALA.flujoB?.close(); SALA.flujo = SALA.flujoB = null; retira(); callo(); SALA.sug.clear(); SALA.clave = null; SALA.gente.clear(); SALA.crudo = {}; mem.del("sala"); direccion(); $("sala").close(); pintaSala() };
 async function entraSala() { const x = sala(); if (x) { try { await prepara(x); escucha() } catch {} } pintaSala() }
 setInterval(pintaSala, 1000);
 
@@ -795,7 +997,7 @@ const guest = on => { $("guest").hidden = !on; $("otra").hidden = !on; $("steps"
 const copied = async (btn, text, el) => { try { await navigator.clipboard.writeText(text); btn.textContent = "Copiado" } catch { getSelection().selectAllChildren(el) } };
 const bad = t => { $("bad").textContent = t; $("bad").hidden = !t };
 $("connect").onclick = () => {
-  if (S.live) return bye("Desconectado. Esto vuelve a ser la muestra, sin sonido");
+  if (S.live) retira(); if (S.live) return bye("Desconectado. Esto vuelve a ser la muestra, sin sonido");
   $("framed").hidden = !framed; $("form").hidden = $("go").hidden = framed;
   $("uri").textContent = here; $("cid").value = mem.get("cliente", ""); guest(isId(mem.get("cliente", ""))); $("paso1").hidden = !mem.get("invitacion", null);
   bad(wrong ? "Spotify solo acepta direcciones https o http://127.0.0.1. Abre la página desde una de ellas para conectar." : "");
@@ -836,7 +1038,10 @@ async function boot(h) {
   $("hint").hidden = mem.get("gestos", false);
   if (framed) { // muestra
     const t = Date.now(), f = (d, n, y, p, at) => ({ n, s: d.name, a: d.artist, g: d.img, u: "", d: d.dur, p, y, t: t - at });
-    SALA.gente = new Map([["a", f(demo[2], "Ana", true, 62000, 0)], ["b", f(demo[1], "Leo", true, 20000, 0)], ["c", f(demo[3], "Marta", false, 90000, 25 * 60000)]]); return pintaSala();
+    SALA.gente = new Map([["a", f(demo[2], "Ana", true, 62000, 0)], ["b", f(demo[1], "Leo", true, 20000, 0)], ["c", f(demo[3], "Marta", false, 90000, 25 * 60000)]]);
+    SALA.gente.get("a").v = { a: "#0b5fa8", b: "#7fe0e6", e: "humo" }; SALA.gente.get("b").v = { a: "#f4d925", b: "#17181a", e: "mitades" }; SALA.gente.get("c").v = { a: "#4b1f7a", b: "#d59bff", e: "anillos" }; SALA.yo = "yo";
+    const g = (id, de, n, para, d, m, at) => [id, { id, de, n, para, s: d.name, a: d.artist, g: d.img, u: "", d: d.dur, m, t: t - at }];
+    SALA.sug = new Map([g("1", "a", "Ana", "yo", demo[4], "Esta te va a encantar para estudiar", 4 * 60000), g("2", "b", "Leo", "", demo[1], "", 3 * 36e5)]); return pintaSala();
   }
   const q = new URLSearchParams(location.search), inv = leeEnlace(location.hash);
   const instalada = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; // el icono guarda el enlace: si ya dijo que no, no se le vuelve a preguntar
